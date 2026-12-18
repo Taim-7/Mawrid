@@ -15,8 +15,6 @@ Only the following reviewed text payloads are served. The publisher edition, att
 - **ibn-abi-zamanin**: [Quranpedia.net book 520, 2026-08-10; approved dump manifest 2026-12-16; prepared reviewed-1](https://quranpedia.net/book/520); [terms](https://api.quranpedia.net/dumps/LICENSE.md). Classical Arabic text only; original wording, Qur’anic quotes and diacritics retained. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. The 4,784 admitted passages are independently selected by verse anchors. Modern apparatus, forward headings and unverified or absent addresses are omitted.
 - **tabari-quranpedia**: [Quranpedia.net book 4, 2026-08-10; current official manifest 2026-12-16; prepared heading-reviewed-1](https://quranpedia.net/book/4); [terms](https://api.quranpedia.net/dumps/LICENSE.md). Exact classical sections beginning at distinctive Qur’anic rubrics of the named al-Risalah edition. These are conservative verse-indexed excerpts, not a full edition. Modern footnotes, ambiguous routing and visibly unfinished page tails excluded. Source: Quranpedia.net (https://quranpedia.net/), 2026-08-10.
 - **makki**: [Quranpedia.net book 367, 2026-08-10; current official manifest 2026-12-16; prepared heading-reviewed-1](https://quranpedia.net/book/367); [terms](https://api.quranpedia.net/dumps/LICENSE.md). Exact classical excerpts selected by real authorial headings and checked verse openings. The concordance sometimes routes groups of pages to multiple verses; this build does not expose those groups as single-verse material. Uses the publisher’s continuous page sequence, not an assumed physical volume. Source: Quranpedia.net (https://quranpedia.net/), 2026-08-10.
-- **baghawi-quranpedia**: [Quranpedia.net book 2, 2026-08-10; dump manifest 2026-12-16; reviewed al-Māʾidah 5:20–40 excerpts](https://quranpedia.net/book/2); [terms](https://api.quranpedia.net/dumps/LICENSE.md). Classical Arabic excerpts for al-Māʾidah 5:20–40 only. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. Exact classical wording and print locators retained; modern notes and out-of-range commentary omitted.
-- **ibn-kathir-quranpedia**: [Quranpedia.net book 136, 2026-08-10; dump manifest 2026-12-16; reviewed al-Māʾidah 5:20–40 excerpts](https://quranpedia.net/book/136); [terms](https://api.quranpedia.net/dumps/LICENSE.md). Classical Arabic excerpts for al-Māʾidah 5:20–40 only. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. Exact classical wording and print locators retained; modern notes and out-of-range commentary omitted.
 
 ## Review note
 
@@ -38,19 +36,5 @@ Added the exact reviewed classical text of Makki ibn Abī Ṭālib from Quranped
 
 Admitted verses: 2,191. Includes 5:20–34, 5:36, 5:38–40; omits 5:35, 5:37. The former route contains only a heading; the latter lacks a separately verified verse heading.
 Arabic wording and printed locators retained from the reviewed witness; only reliably anchored passages with complete stopping points are packaged, not the entire edition.
-
-## Review note
-
-Added a limited al-Māʾidah pilot only, not the full edition.
-
-Admitted verses: 21. Includes 5:20–40; omits other chapters and verse ranges. Only manually bounded passages from 5:20–40 were reviewed.
-21 reviewed authorial passage records cover all 21 verses in the pilot. Printed volume 3 locators, classical text without modern apparatus.
-
-## Review note
-
-Added a limited al-Māʾidah pilot only, not the full edition.
-
-Admitted verses: 21. Includes 5:20–40; omits other chapters and verse ranges. Only manually bounded passages from 5:20–40 were reviewed.
-19 reviewed authorial passage records cover all 21 verses in the pilot. Printed volume 3 locators, classical text without modern apparatus. The author’s joint 21–22 and 36–37 passages retain explicit range labels.
 
 Data packaging: unchanging Brotli-compressed payloads split into same-origin transport parts. Sequential concatenation produces the original approved compressed bytes. The Qur’an full Tanzil notice, Noto font and decoder notices accompany the site. Wikisource contributions are not relicensed under the application’s terms.
