@@ -1,10 +1,14 @@
 # Mawrid | مورد
 
-Collect translations of the meanings of Qur’an verses, tafsir, and related reports in one document. The app runs offline in your browser and preserves the wording of the sources. Built with help from AI.
+Collect translations of the meanings of Qur’an verses, tafsir, and related reports in one document. Mawrid runs in your browser and preserves the wording of the sources. Built with help from AI.
 
 ## Open and use
 
-Extract **Mawrid_v1.5.0.zip** and open **Mawrid.html** in a current Edge, Chrome, or Firefox. Choose a sūrah and range, select the sources, then choose **اعرض المعاينة**. Copy the text, download TXT, or choose PDF and save it from your browser’s print dialog. Preview shows an excerpt; the file includes all available text for your range. An export contains only passages found for the selection; a title does not appear when its text is absent.
+[Open Mawrid online](https://taim-7.github.io/mawrid/). Choose a sūrah, verse range and sources. The web edition needs no account, download or local files. You can copy the result or export it as TXT or PDF. The page serves only the sources cleared for this edition; [source credits and notices](https://taim-7.github.io/mawrid/source-notes.md) list those editions.
+
+## Standalone edition
+
+The earlier standalone edition also works without internet access after setup. To use it, extract **Mawrid_v1.5.0.zip** and open **Mawrid.html** in a current Edge, Chrome, or Firefox. Choose a sūrah and range, select the sources, then choose **اعرض المعاينة**. Copy the text, download TXT, or choose PDF and save it from your browser’s print dialog. Preview shows an excerpt; the file includes all available text for your range. An export contains only passages found for the selection; a title does not appear when its text is absent.
 
 Saheeh International and the joint al-Hilali and Muhsin Khan translation are both included and selectable, with their original footnotes. Translations are kept apart from tafsir. Choose **أدرج نصّ الآيات بالعربية أيضًا** if you also want the Arabic verses. It is off initially. The TXT and PDF contain the text, verse numbers, useful locators, and brief required credits. Optional edition details and permissions are under **الإعدادات والتحديثات → المصادر والتراخيص**, not in the reading flow. See [Source notes](docs/sources.md).
 
@@ -24,4 +28,4 @@ The app checks the public [Mawrid releases](https://github.com/Taim-7/mawrid/rel
 
 ## Develop and test
 
-The repository holds the application code, source catalogue, notices, and tests. It does not contain complete upstream books, imported files, or the assembled HTML. Build test fixtures with `python tools/build.py --fixture --out /path/to/mawrid-fixture.html`. The real build uses separately obtained licensed inputs, verified with `src/data-lock.json`; see [Source notes](docs/sources.md) for exact preparation. `SOURCE-MANIFEST.sha256` verifies this source snapshot. Build requires Python 3.11+ and Node.js. Preparing additions requires lxml. Browser tests require Python Playwright and Chromium.
+The repository holds the application code, catalogue, notices and tests. `pages/` is the verified public website bundle, with only reviewed source payloads. The standalone source excludes local imports, user data and the assembled offline HTML. Build test fixtures with `python tools/build.py --fixture --out /path/to/mawrid-fixture.html`. The real build uses separately obtained licensed inputs, verified with `src/data-lock.json`; see [Source notes](docs/sources.md) for exact preparation. `SOURCE-MANIFEST.sha256` verifies this source snapshot. Build requires Python 3.11+ and Node.js. Preparing additions requires lxml. Browser tests require Python Playwright and Chromium.

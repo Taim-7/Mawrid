@@ -1,0 +1,160 @@
+{
+  "files": {
+    "assets/app.261e12f31270.js": {
+      "size": 19794,
+      "sha256": "261e12f31270706a19dc4083b3358ae10918d014818a4a16f559f6176f8107da"
+    },
+    "assets/arabic-font-1.8c67eaa2f008.ttf": {
+      "size": 175792,
+      "sha256": "8c67eaa2f0086872628fc3f7f760386f83c8be5c5e9a1ba3a38891237b2ac7cb"
+    },
+    "assets/arabic-font-2.b5cbcb561b4b.ttf": {
+      "size": 181192,
+      "sha256": "b5cbcb561b4b540ff11d7b6934577dbbbbb9e1d152d47f6f31f19176d58ff39c"
+    },
+    "assets/data-ath-thawri.4917c447b360.000.bin": {
+      "size": 53536,
+      "sha256": "4917c447b36010df831beddfaf9a4b59427fb70ae6073f971a67eb753287e624"
+    },
+    "assets/data-bukhari-tafsir.ebdd5982f16e.000.bin": {
+      "size": 1501,
+      "sha256": "ebdd5982f16ed46fc7209e86bbbb28d75492416a1e816dbeddcfe7727ae55a34"
+    },
+    "assets/data-hilali-khan.cd307443ae3e.000.bin": {
+      "size": 150000,
+      "sha256": "4aaaf334f84a0fcd1b4d4703b5b5ab0c9e2bbd1a142a2bebadf68cfc9fd08a17"
+    },
+    "assets/data-hilali-khan.cd307443ae3e.001.bin": {
+      "size": 150000,
+      "sha256": "12d006f02527f9c8dbb982ed9b81fc0238b3ee18505092b3f8b00cac170f8419"
+    },
+    "assets/data-hilali-khan.cd307443ae3e.002.bin": {
+      "size": 61481,
+      "sha256": "80bad2ede3c896825606bfe5f3797fe668fe2d91fab989a35dfb0804535736bd"
+    },
+    "assets/data-ibn-abi-zamanin.8241b64e0e1c.000.bin": {
+      "size": 150000,
+      "sha256": "1c6fade4ca0f6e6a0b761d3165bdb3e76e1e146d9f20716a88f1967df4ef12ea"
+    },
+    "assets/data-ibn-abi-zamanin.8241b64e0e1c.001.bin": {
+      "size": 150000,
+      "sha256": "047b8c662337419d78b188637aaacba5765d8c99b85276496537c052a8ffe022"
+    },
+    "assets/data-ibn-abi-zamanin.8241b64e0e1c.002.bin": {
+      "size": 150000,
+      "sha256": "05e1d89e4df7f6556e8d22b2870135e2759b5df83d1f34c5cb581c9acbcbc1f2"
+    },
+    "assets/data-ibn-abi-zamanin.8241b64e0e1c.003.bin": {
+      "size": 53906,
+      "sha256": "dbaff29454740018ae9a02488dcc09015963ff4e0765cc47d865754376f2986d"
+    },
+    "assets/data-ibn-mundhir.a43830fb1bc7.000.bin": {
+      "size": 150000,
+      "sha256": "c3364b369e2954070deacc4961e98cc976aeb1bd72bcddd8cadd01c3963ec2f3"
+    },
+    "assets/data-ibn-mundhir.a43830fb1bc7.001.bin": {
+      "size": 30611,
+      "sha256": "1ab409020c3708b34a3322e220b3e1c8fb27ad5956ce6d41e91dd9b9c504d5c3"
+    },
+    "assets/data-ibn-qutaybah.66c54eacc1a1.000.bin": {
+      "size": 147278,
+      "sha256": "66c54eacc1a1a7b638bc32eac2431e87254548be5f220897f42b5c708f85b060"
+    },
+    "assets/data-mujahid.45d73f7e6e7e.000.bin": {
+      "size": 145197,
+      "sha256": "45d73f7e6e7ee50bf1bcdf7e0ee42e0f5907d488cc3fa757944972f507492464"
+    },
+    "assets/data-nasai.14dc2c3fddfd.000.bin": {
+      "size": 150000,
+      "sha256": "4cbbc4ab12b6c18e89c4727ece7ae6d31fb47f58e7b4ecac08db320324a2b05a"
+    },
+    "assets/data-nasai.14dc2c3fddfd.001.bin": {
+      "size": 7776,
+      "sha256": "cd560c510e6a7e5a1457f78c3b015b64e6785211cee4647c3763e80f1bd05265"
+    },
+    "assets/data-quran.0f1859eb3ab9.000.bin": {
+      "size": 150000,
+      "sha256": "6357e8dc98c0a36072de9284bba1117c94b40a15c6af6cd84926ecfa856d8b9e"
+    },
+    "assets/data-quran.0f1859eb3ab9.001.bin": {
+      "size": 59852,
+      "sha256": "b2f97f743643e4d9843651f27ba5402905db0e8a0885e99c9d023be5e1272370"
+    },
+    "assets/data-saheeh.48bea826bdc2.000.bin": {
+      "size": 150000,
+      "sha256": "1459189cde75038050f707bd649ae26944fd58f343e684e6dd064a06f91ce89d"
+    },
+    "assets/data-saheeh.48bea826bdc2.001.bin": {
+      "size": 136968,
+      "sha256": "4e375540ddab2fb01ed0d34a00f89be09a75d7850f4a3fca570980c4ea4b48cb"
+    },
+    "assets/data-samani.9d4a29080b74.000.bin": {
+      "size": 150000,
+      "sha256": "83c328acdbd97b793a87047bf2a02152ff68f50e1acff6f14604fea1e77390e1"
+    },
+    "assets/data-samani.9d4a29080b74.001.bin": {
+      "size": 150000,
+      "sha256": "c297ea54f360f649ee7d1ac98541b2c93a6fc151a7a4ad0789a188df6e49a588"
+    },
+    "assets/data-samani.9d4a29080b74.002.bin": {
+      "size": 150000,
+      "sha256": "3c4094ddf3326737b332fa63333052dcc222d55e04fe5ea4f10c3e6c2692e720"
+    },
+    "assets/data-samani.9d4a29080b74.003.bin": {
+      "size": 150000,
+      "sha256": "ffca161b26e5fedf683c3775f19d8c64885a1b01bf4af3a79c2128455bd31fec"
+    },
+    "assets/data-samani.9d4a29080b74.004.bin": {
+      "size": 150000,
+      "sha256": "d3e5fb0d833a0abc14ea35cc92809550c94f2d341fb0c59223d8dbddd9bd71e1"
+    },
+    "assets/data-samani.9d4a29080b74.005.bin": {
+      "size": 150000,
+      "sha256": "8883438c8a23ee2d8ed06e3d9f936b77ae91595196090db903a5a3b1f63dd980"
+    },
+    "assets/data-samani.9d4a29080b74.006.bin": {
+      "size": 150000,
+      "sha256": "3e92d6b555f31c299fc7ecf45b33a108e6fd6001af7bfa25b82c41b12b7892d0"
+    },
+    "assets/data-samani.9d4a29080b74.007.bin": {
+      "size": 150000,
+      "sha256": "39750fb8c7e3a57545ccf98633a6193fc7e1cd311af56861a2bd468af8737eee"
+    },
+    "assets/data-samani.9d4a29080b74.008.bin": {
+      "size": 127602,
+      "sha256": "72d7a7acd9b71650de2955855e98dbd6db58540e0f79412e761707149e8c6608"
+    },
+    "assets/decoder.79717573a26e.js": {
+      "size": 156339,
+      "sha256": "79717573a26ef446642365f3a12d9844ffba8b097138aa184e3697b60683d0cd"
+    },
+    "assets/style.bf07034258d9.css": {
+      "size": 19014,
+      "sha256": "bf07034258d93881abdfaf5dbe9c75dfd4ea28e1a1c77d2a0a0fc571780ebec9"
+    },
+    "data-sources.json": {
+      "size": 6015,
+      "sha256": "4e358eafd0201f8040b0317b8d26c038dc5f7c90e6d417589265dd10f6a5e1b8"
+    },
+    "index.html": {
+      "size": 30385,
+      "sha256": "3d85e250a541be69d6fc42bb2a1e822d346a174daed7ff010c6e7308c2713d8b"
+    },
+    "notices/Brotli-decoder-LICENSE.txt": {
+      "size": 1084,
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+    },
+    "notices/Noto-font-notice.txt": {
+      "size": 5208,
+      "sha256": "075f91382875da1c4b491f1facf2586f55448705133264d98ce15cab6211b125"
+    },
+    "notices/Tanzil-notice.txt": {
+      "size": 914,
+      "sha256": "766a3dafbff594e88a6f1abdc48f021b17083bd8a8bf0c9e0ebf335fac94c724"
+    },
+    "source-notes.md": {
+      "size": 3973,
+      "sha256": "bbcf83124bc44cee3effdff733f517ec1150cee5aa9389425fe22fa1289d9dc1"
+    }
+  }
+}

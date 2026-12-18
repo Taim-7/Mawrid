@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Use the served page under the real GitHub Pages-style /mawrid/ path."""
+import argparse
+import hashlib
+import http.server
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+from pypdf import PdfReader
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        partial=unquote(urlsplit(self.path).path)
+        if not partial.startswith('/mawrid/') or '..' in partial.split('/'):
+            self.send_error(404);return
+        name=partial[len('/mawrid/'):].strip('/') or 'index.html'
+        self.server.trace.append(name)
+        if self.server.damage==name:
+            b=(self.server.root/name).read_bytes()
+            b=bytes([b[0]^1])+b[1:]
+            self.send_response(200);self.send_header('Content-Type','application/octet-stream')
+            self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
+            return
+        if self.server.delay==name:time.sleep(0.5)
+        self.path='/'+name
+        return super().do_GET()
+    def log_message(self,*_): pass
+
+def source(root,info,key,surah):
+    full=b''.join((root/part['path']).read_bytes() for part in info['assets'][key]['parts'])
+    assert hashlib.sha256(full).hexdigest()==info['assets'][key]['sha256']
+    unpacked=subprocess.run(['node','-e',"const fs=require('fs'), z=require('zlib');process.stdout.write(z.brotliDecompressSync(fs.readFileSync(0)));"],
+         input=full,capture_output=True,check=True).stdout
+    return json.loads(unpacked)[str(surah)]
+
+def normalize(text):return ' '.join(text.split())
+
+def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_bridge=None, require_zamanin=False):
+    contents=(root/'index.html').read_text(encoding='utf-8')
+    cfg=json.loads(re.search(r'id="config">([^<]+)</script>',contents)[1])
+    known={key:source(root,cfg,key,5) for key in ('quran','saheeh','hilali-khan','ibn-qutaybah','samani')}
+    entry=lambda key,n:next(r for r in known[key] if r[0]==r[1]==n)
+    expected=entry('hilali-khan',32)[2]
+    expected_saheeh=entry('saheeh',32)[2]
+    zamanin='ibn-abi-zamanin'
+    has_zamanin=zamanin in cfg['assets']
+    assert not require_zamanin or has_zamanin
+    if has_zamanin:
+       known[zamanin]=source(root,cfg,zamanin,5)
+       assert all(not any(a<=n<=b for a,b,*_ in known[zamanin]) for n in (36,39,40))
+    known_lex=next(r for r in known['ibn-qutaybah'] if r[0] <= 32 <= r[1])
+    handler=lambda *a,**kw:Site(*a,directory=str(root),**kw)
+    with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+      server.root=root;server.trace=[];server.damage=None;server.delay=None
+      thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+      address='http://127.0.0.1:'+str(server.server_port)+'/mawrid/'
+      try:
+       with sync_playwright() as pw:
+        if cdp:
+         browser=pw.chromium.connect_over_cdp(cdp,timeout=15_000)
+         context=browser.contexts[0]
+         context.grant_permissions(['clipboard-read','clipboard-write'])
+        else:
+         browser=pw.chromium.launch(executable_path=executable,headless=True,
+           args=['--no-sandbox','--disable-dev-shm-usage'])
+         context=browser.new_context(viewport={'width':1080,'height':810},accept_downloads=True,permissions=['clipboard-read','clipboard-write'])
+        print('Chromium engine '+browser.version,flush=True)
+        blocked=[]
+        def route(route):
+          url=route.request.url
+          if not url.startswith(address):
+             blocked.append(url);route.abort()
+          else:route.continue_()
+        context.route('**/*',route)
+        context.add_init_script("""window.testPrintCount=0;window.print=()=>{document.documentElement.dataset.printCalled=String(++window.testPrintCount);};
+                  window.testStorage=[];
+                  for(const k of ['localStorage','sessionStorage','indexedDB'])
+                    Object.defineProperty(window,k,{get(){window.testStorage.push(k);throw Error('Browser-private storage is off limits');}});
+                  document.addEventListener('securitypolicyviolation',e=>{(window.cspEvents ||= []).push(e.violatedDirective);});""")
+        page=context.pages[0] if cdp else context.new_page()
+        page.set_viewport_size({'width':1080,'height':810})
+        errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(address,wait_until='networkidle')
+        el=page.locator
+        expect(el('#surah')).to_have_value('5')
+        assert el('#surah option').count()==114
+        assert not [n for n in server.trace if n.endswith('.bin')],server.trace
+        assert el('input[type=file], #local-editor, #update-check, #import-source, #backup-file').count()==0
+        assert not page.evaluate('window.testStorage')
+        assert {row.get_attribute('value') for row in el('#choices input').all()}=={x['id'] for x in cfg['sources'] if x['kind']!='translation'}
+        assert el('#select-saheeh').is_checked() and el('#select-hilali-khan').is_checked()
+        assert not el('#export-arabic').is_checked()
+        assert el('#select-mukhtasar').count()==0
+        page.locator('#settings-jump').click()
+        expect(el('#permission-known')).to_contain_text('QuranEnc')
+        assert el('a[href="notices/Tanzil-notice.txt"]').count()==1 and el('a[href="data-sources.json"]').count()==1
+        assert el('#permission-known a[href="https://api.quranpedia.net/dumps/LICENSE.md"]').count()>0
+        page.locator('#settings > summary').click()
+        el('#last').fill('٣١');el('#first').fill('٣٢');el('#prepare').click()
+        expect(el('#status')).to_contain_text('اكتب رقم الآية الأخيرة')
+        assert not [n for n in server.trace if n.endswith('.bin')],server.trace
+        print('✓ Project subpath, 114 sūrahs, translation defaults, no eager corpus fetch, no upload/storage/update or outside requests, accessible provenance and invalid range handling',flush=True)
+        el('#last').fill('٣٣');el('#select-ibn-qutaybah').check();el('#export-arabic').check()
+        if has_zamanin:
+           assert el('#select-'+zamanin).count()==1
+           el('#select-'+zamanin).check()
+        el('#prepare').click()
+        expect(el('#status')).to_have_text('الملف جاهز.',timeout=25_000)
+        assert el('#preview [data-source=hilali-khan] li .translation-body p').first.text_content()==expected
+        assert el('#preview [data-source=saheeh] li .translation-body p').first.text_content()==expected_saheeh
+        assert el('#preview [data-source=ibn-qutaybah] .text-block').first.text_content()==known_lex[2]
+        if has_zamanin:
+           assert el('#preview [data-source='+zamanin+'] .text-block').all_text_contents()==[entry(zamanin,n)[2] for n in (32,33)]
+           assert el('#preview [data-source='+zamanin+'] .source-locator span').all_text_contents()==[entry(zamanin,n)[3] for n in (32,33)]
+        assert el('#preview-ayahs .verse-body').first.text_content()==known['quran'][31]
+        assert el('#preview [data-source=hilali-khan] li .translation-note').count()==sum(bool(entry('hilali-khan',i)[3]) for i in (32,33))
+        assert el('#preview .rights-footer').count()==1
+        assert 'Tanzil Project' in el('#preview .rights-footer').inner_text()
+        if proof and screenshots:page.screenshot(path=str(proof/'desktop.png'))
+        el('#copy-text').click()
+        expect(el('#copy-feedback')).to_have_text('نُسخ النص.')
+        copied=page.evaluate('navigator.clipboard.readText()')
+        assert all(x in copied for x in (expected,expected_saheeh,known_lex[2],known['quran'][31],'QuranEnc.com','Tanzil Project'))
+        if has_zamanin:
+           assert all(entry(zamanin,n)[2] in copied for n in (32,33))
+        with page.expect_download() as wait:el('#download-text').click()
+        down=wait.value
+        assert down.suggested_filename.endswith('_32-33.txt')
+        assert Path(down.path()).read_text(encoding='utf-8')==copied
+        el('#settings-jump').click()
+        with page.expect_download() as wait:el('#download-manifest').click()
+        sources=Path(wait.value.path()).read_text(encoding='utf-8')
+        assert all(x in sources for x in ('https://quranenc.com/en/browse/english_hilali_khan',
+                           'https://api.quranpedia.net/dumps/LICENSE.md','https://tanzil.net/docs/text_license'))
+        el('#settings > summary').click()
+        print('✓ Actual browser copy, TXT download and separate source-receipt download match the pinned preview',flush=True)
+        el('#print').click();expect(el('html')).to_have_attribute('data-print-called','1')
+        assert el('#print-document [data-source=hilali-khan] li .translation-body p').first.text_content()==expected
+        assert el('#print-document #print-ayahs .verse-body').first.text_content()==known['quran'][31]
+        with tempfile.TemporaryDirectory(prefix='mawrid-proof-') as temp:
+         path=(proof or Path(temp))/'mawrid-print-verification.pdf'
+         if pdf_bridge:
+           (pdf_bridge/'print.request').touch()
+           for _ in range(140):
+             if (pdf_bridge/'print.pdf').is_file():break
+             if (pdf_bridge/'print.error').is_file():raise AssertionError((pdf_bridge/'print.error').read_text())
+             time.sleep(.12)
+           shutil.copyfile(pdf_bridge/'print.pdf',path)
+         else:
+           page.pdf(path=str(path),format='A4',prefer_css_page_size=True,print_background=True,tagged=True)
+         pdf=PdfReader(path)
+         assert 1<=len(pdf.pages)<=6 and pdf.root_object.get('/StructTreeRoot')
+         printable=normalize(subprocess.run(['pdftotext','-raw',str(path),'-'],check=True,capture_output=True,text=True).stdout)
+         assert normalize(expected).split('(')[0].strip()[:30] in printable
+         assert 'Tanzil Project' in printable and 'QuranEnc.com' in printable
+         assert 'file:' not in printable and 'Mawrid ·' not in printable
+         print(f'✓ Mixed-script 5:32–33 exact source, verse and notes, native clipboard/TXT, provenance TXT and actual tagged {len(pdf.pages)}-page Chromium PDF',flush=True)
+        for key in ['saheeh','hilali-khan']+[s['id'] for s in cfg['sources'] if s['kind']!='translation' and s['id']!='ibn-qutaybah']:
+          if el('#select-'+key).is_checked(): el('#select-'+key).uncheck()
+        el('#export-arabic').uncheck()
+        el('#first').fill('31');el('#last').fill('31');el('#prepare').click()
+        expect(el('#status')).to_contain_text('لا نص للآيات المختارة')
+        assert el('#download-text').is_disabled()
+        el('#select-ibn-qutaybah').uncheck()
+        if has_zamanin:
+           el('#select-'+zamanin).check()
+           for n in (36,39,40):
+             el('#last').fill(str(n));el('#first').fill(str(n));el('#prepare').click()
+             expect(el('#status')).to_contain_text('لا نص للآيات المختارة')
+             assert el('#download-text').is_disabled()
+             assert el('#preview').is_hidden()
+           el('#select-'+zamanin).uncheck()
+           print('✓ Ibn Abī Zamanīn: one exact edition; 5:32–33 text and printed locators; no fabricated 5:36, 39 or 40',flush=True)
+        el('#select-nasai').check();el('#first').fill('32');el('#last').fill('33')
+        server.damage=cfg['assets']['nasai']['parts'][0]['path']
+        el('#prepare').click()
+        expect(el('#status')).to_contain_text('لم تُطابق')
+        assert el('#download-text').is_disabled()
+        # The interrupted request must not install a mismatched or stale result.
+        server.damage=None
+        el('#select-nasai').uncheck();el('#select-samani').check()
+        server.delay=cfg['assets']['samani']['parts'][0]['path']
+        # A new chapter while loading invalidates the old preview.
+        el('#prepare').click();el('#last').fill('32')
+        expect(el('#status')).to_contain_text('تغيّر الاختيار')
+        server.delay=None
+        expect(el('#prepare')).to_be_enabled()
+        el('#prepare').click();expect(el('#status')).to_have_text('الملف جاهز.',timeout=25_000)
+        assert '5:33' not in [q.text_content() for q in el('#preview bdi.passage-no').all()]
+        expect(el('#download-text')).to_be_enabled()
+        assert not errors,errors
+        assert not blocked,blocked
+        assert not page.evaluate('window.testStorage')
+        assert not page.evaluate('window.cspEvents || []')
+        if cdp:
+         narrow=page
+         narrow.set_viewport_size({'width':390,'height':844})
+         session=context.new_cdp_session(narrow)
+         session.send('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+         session.send('Emulation.setTouchEmulationEnabled',{'enabled':True,'maxTouchPoints':1})
+        else:
+         context.close()
+         mobile=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+         mobile.route('**/*',route)
+         narrow=mobile.new_page()
+        narrow.goto(address,wait_until='networkidle')
+        narrow.locator('#surah').select_option('2')
+        assert narrow.locator('#first').input_value()=='1'
+        assert narrow.locator('#last').input_value()=='286'
+        narrow.locator('#first').fill('255');narrow.locator('#last').fill('255')
+        if cdp:narrow.locator('#prepare').click()
+        else:narrow.locator('#prepare').tap()
+        expect(narrow.locator('#status')).to_have_text('الملف جاهز.',timeout=25_000)
+        assert narrow.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert '255' in narrow.locator('#preview-title').text_content()
+        assert narrow.locator('#select-hilali-khan').is_checked()
+        if proof and screenshots:narrow.screenshot(path=str(proof/'mobile.png'))
+        assert not blocked,blocked
+        browser.close()
+        print('✓ No fabricated missing gloss, byte-integrity rejection, cancellation/retry without stale output, /mawrid/ mobile 390px and 2:255',flush=True)
+      finally:
+       server.shutdown();thread.join(timeout=5)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('--proof',type=Path)
+    parser.add_argument('--screenshots',action='store_true',help='Optional screenshots; requires an accessible render surface')
+    parser.add_argument('--chromium',help='Use a specific real Chromium executable')
+    parser.add_argument('--cdp',help='Connect to a disposable local Chromium/CDP test window')
+    parser.add_argument('--pdf-bridge',type=Path,help='Private temporary directory for the disposable Electron printToPDF output')
+    parser.add_argument('--require-zamanin',action='store_true')
+    args=parser.parse_args()
+    if args.proof:args.proof.mkdir(parents=True,exist_ok=True)
+    run(args.folder.resolve(),args.proof,args.chromium,args.cdp,args.screenshots,args.pdf_bridge,args.require_zamanin)
