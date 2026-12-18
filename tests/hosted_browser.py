@@ -170,7 +170,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
          assert 'Tanzil Project' in printable and 'QuranEnc.com' in printable
          assert 'file:' not in printable and 'Mawrid ·' not in printable
          assert 'Quranpedia' not in printable and 'نسبة النصوص' not in printable
-         print(f'✓ Mixed-script 5:32–33 exact source, verse and notes, native clipboard/TXT, provenance TXT and actual tagged {len(pdf.pages)}-page Chromium PDF',flush=True)
+         print(f'✓ Mixed-script 5:32–33 exact source, verse and notes, native clipboard/TXT, mandatory inline credits and actual tagged {len(pdf.pages)}-page Chromium PDF',flush=True)
         for key in ['saheeh','hilali-khan']+[s['id'] for s in cfg['sources'] if s['kind']!='translation' and s['id']!='ibn-qutaybah']:
           if el('#select-'+key).is_checked(): el('#select-'+key).uncheck()
         el('#export-arabic').uncheck()
@@ -188,7 +188,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
            el('#select-'+zamanin).uncheck()
            print('✓ Ibn Abī Zamanīn: one exact edition; 5:32–33 text and printed locators; no fabricated 5:36, 39 or 40',flush=True)
         page.reload(wait_until='networkidle')
-        for choice in el('#translation-choice input:checked, #choices input:checked').all(): choice.uncheck()
+        for source_id in (source['id'] for source in cfg['sources']): el('#select-'+source_id).uncheck()
         el('#select-nasai').check();el('#first').fill('32');el('#last').fill('33')
         server.damage=cfg['assets']['nasai']['parts'][0]['path']
         el('#prepare').click()
