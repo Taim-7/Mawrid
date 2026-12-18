@@ -80,6 +80,39 @@
       "source": "https://quranpedia.net/book/341",
       "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
       "basis": "Classical lexical glosses only; modern introductions, colophon, and notes omitted."
+    },
+    "ibn-abi-zamanin": {
+      "bytes": 503906,
+      "sha256": "8241b64e0e1c7c795b4f5c4246ac7bf4d58ac713517cf38fb7296847a5b8238c",
+      "preparedJsonSha256": "9831229e290115c9045c70038806c9fc244110b2b801a29640c12271242b4750",
+      "catalogueSha256": "8c04b94658d1d87a71f31589ebfe893dae3bec812a000a56dcb79da2cff9ce0e",
+      "version": "Quranpedia.net book 520, 2026-08-10; approved dump manifest 2026-12-16; prepared reviewed-1",
+      "source": "https://quranpedia.net/book/520",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Classical Arabic text only; original wording, Qur’anic quotes and diacritics retained. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. The 4,784 admitted passages are independently selected by verse anchors. Modern apparatus, forward headings and unverified or absent addresses are omitted.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "7169144a149eab09f5e7711dd4d05ffc13aba51216229b3530ac160748eabd19"
     }
-  }
+  },
+  "review": [
+    {
+      "id": "ibn-abi-zamanin",
+      "summary": "Added the reviewed classical text of Ibn Abī Zamanīn from Quranpedia.net book 520 (data 2026-08-10; manifest 2026-12-16).",
+      "accepted": 4784,
+      "checked": [
+        "5:32",
+        "5:33"
+      ],
+      "omitted": [
+        "5:36",
+        "5:39",
+        "5:40"
+      ],
+      "reason": "The input row at 5:36 starts with 5:37. No matched address rows exist at 5:39 or 5:40. These are edition coverage gaps, not statements about the author's printed book.",
+      "verification": "4,784 accepted logical verse/locator records checked for address/order; 18 entries in 5:20–40 independently compared against the underlying witness. No modern footnotes or ambiguous ranges."
+    }
+  ]
 }

@@ -38,7 +38,7 @@ def verify(root,policy):
     cfg=json.loads(match[0])
     declared=policy["payloads"]
     listed=json.loads(actual["data-sources.json"].read_bytes())
-    require(listed["payloads"]==declared,"missing provenance for public bytes")
+    require(listed["payloads"]==declared and listed.get("review",[])==policy.get("releaseNotes",[]),"missing provenance for public bytes")
     require(set(cfg["assets"])==set(declared) and
             {x["id"] for x in cfg["sources"]}==set(declared)-{"quran"} and
             not set(policy["withheld"])&set(declared),"wrong public source allowlist")

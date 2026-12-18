@@ -3,16 +3,101 @@
   "approvedHtml": "c620e9277c4912a38371fa5369bbfa4192c9361e0a27ff861302bdfe64062073",
   "maxPartBytes": 150000,
   "payloads": {
-    "quran": {"bytes": 209852, "sha256": "0f1859eb3ab95b4a5379f2cf4e29033cbf639fa5610dee2d72db7e8294855bac", "version": "Uthmani 1.1", "source": "https://tanzil.net/", "terms": "https://tanzil.net/docs/text_license", "basis": "Verbatim Tanzil text, including its original notice."},
-    "saheeh": {"bytes": 286968, "sha256": "48bea826bdc2cc7db6c0c67955979beada5441e6b822f96b9b44e93fe2c35061", "version": "QuranEnc CSV 1.1.2, CSV 1", "source": "https://quranenc.com/en/browse/english_saheeh", "terms": "https://quranenc.com/en/home/about/terms-of-use", "basis": "Complete translation and notes; original Noor International Center/source/version credits."},
-    "hilali-khan": {"bytes": 361481, "sha256": "cd307443ae3e1771b23c45b7f8b8603d53c7222f6ac79716208ceed76486e0d7", "version": "QuranEnc CSV 1.1.3, CSV 1", "source": "https://quranenc.com/en/browse/english_hilali_khan", "terms": "https://quranenc.com/en/home/about/terms-of-use", "basis": "Complete translation and notes; publisher, source and version retained."},
-    "samani": {"bytes": 1327602, "sha256": "9d4a29080b745589d3e4b8a86ce0d69c3f2838143147f66c9672b824b594c927", "version": "Quranpedia book 134, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/134", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Prepared classical text only."},
-    "nasai": {"bytes": 157776, "sha256": "14dc2c3fddfdc8ce8141cdfed0f828402576057e7d7736e6a2282bde3756a738", "version": "Quranpedia book 27759, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/27759", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Prepared classical reports only; print edition not identified."},
-    "mujahid": {"bytes": 145197, "sha256": "45d73f7e6e7ee50bf1bcdf7e0ee42e0f5907d488cc3fa757944972f507492464", "version": "Quranpedia book 269, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/269", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Prepared classical reports only."},
-    "ath-thawri": {"bytes": 53536, "sha256": "4917c447b36010df831beddfaf9a4b59427fb70ae6073f971a67eb753287e624", "version": "Quranpedia book 27758, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/27758", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Prepared classical reports only; print edition not identified."},
-    "ibn-mundhir": {"bytes": 180611, "sha256": "a43830fb1bc775021b80ea558a88eac458bf427beb1b7399e5963aa58c69f4a7", "version": "Quranpedia book 295, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/295", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Prepared classical attributed reports only."},
-    "bukhari-tafsir": {"bytes": 1501, "sha256": "ebdd5982f16ed46fc7209e86bbbb28d75492416a1e816dbeddcfe7727ae55a34", "version": "Arabic Wikisource revision 21928", "source": "https://ar.wikisource.org/w/index.php?oldid=21928", "terms": "https://creativecommons.org/licenses/by-sa/4.0/", "basis": "Seven adapted sections of contributors’ CC BY-SA 4.0 transcription, not a full book."},
-    "ibn-qutaybah": {"bytes": 147278, "sha256": "66c54eacc1a1a7b638bc32eac2431e87254548be5f220897f42b5c708f85b060", "version": "Quranpedia book 341, 2026-08-10 / current audited manifest 2026-12-16", "source": "https://quranpedia.net/book/341", "terms": "https://api.quranpedia.net/dumps/LICENSE.md", "basis": "Classical lexical glosses only; modern introductions, colophon, and notes omitted."}
+    "quran": {
+      "bytes": 209852,
+      "sha256": "0f1859eb3ab95b4a5379f2cf4e29033cbf639fa5610dee2d72db7e8294855bac",
+      "version": "Uthmani 1.1",
+      "source": "https://tanzil.net/",
+      "terms": "https://tanzil.net/docs/text_license",
+      "basis": "Verbatim Tanzil text, including its original notice."
+    },
+    "saheeh": {
+      "bytes": 286968,
+      "sha256": "48bea826bdc2cc7db6c0c67955979beada5441e6b822f96b9b44e93fe2c35061",
+      "version": "QuranEnc CSV 1.1.2, CSV 1",
+      "source": "https://quranenc.com/en/browse/english_saheeh",
+      "terms": "https://quranenc.com/en/home/about/terms-of-use",
+      "basis": "Complete translation and notes; original Noor International Center/source/version credits."
+    },
+    "hilali-khan": {
+      "bytes": 361481,
+      "sha256": "cd307443ae3e1771b23c45b7f8b8603d53c7222f6ac79716208ceed76486e0d7",
+      "version": "QuranEnc CSV 1.1.3, CSV 1",
+      "source": "https://quranenc.com/en/browse/english_hilali_khan",
+      "terms": "https://quranenc.com/en/home/about/terms-of-use",
+      "basis": "Complete translation and notes; publisher, source and version retained."
+    },
+    "samani": {
+      "bytes": 1327602,
+      "sha256": "9d4a29080b745589d3e4b8a86ce0d69c3f2838143147f66c9672b824b594c927",
+      "version": "Quranpedia book 134, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/134",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Prepared classical text only."
+    },
+    "nasai": {
+      "bytes": 157776,
+      "sha256": "14dc2c3fddfdc8ce8141cdfed0f828402576057e7d7736e6a2282bde3756a738",
+      "version": "Quranpedia book 27759, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/27759",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Prepared classical reports only; print edition not identified."
+    },
+    "mujahid": {
+      "bytes": 145197,
+      "sha256": "45d73f7e6e7ee50bf1bcdf7e0ee42e0f5907d488cc3fa757944972f507492464",
+      "version": "Quranpedia book 269, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/269",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Prepared classical reports only."
+    },
+    "ath-thawri": {
+      "bytes": 53536,
+      "sha256": "4917c447b36010df831beddfaf9a4b59427fb70ae6073f971a67eb753287e624",
+      "version": "Quranpedia book 27758, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/27758",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Prepared classical reports only; print edition not identified."
+    },
+    "ibn-mundhir": {
+      "bytes": 180611,
+      "sha256": "a43830fb1bc775021b80ea558a88eac458bf427beb1b7399e5963aa58c69f4a7",
+      "version": "Quranpedia book 295, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/295",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Prepared classical attributed reports only."
+    },
+    "bukhari-tafsir": {
+      "bytes": 1501,
+      "sha256": "ebdd5982f16ed46fc7209e86bbbb28d75492416a1e816dbeddcfe7727ae55a34",
+      "version": "Arabic Wikisource revision 21928",
+      "source": "https://ar.wikisource.org/w/index.php?oldid=21928",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "basis": "Seven adapted sections of contributors’ CC BY-SA 4.0 transcription, not a full book."
+    },
+    "ibn-qutaybah": {
+      "bytes": 147278,
+      "sha256": "66c54eacc1a1a7b638bc32eac2431e87254548be5f220897f42b5c708f85b060",
+      "version": "Quranpedia book 341, 2026-08-10 / current audited manifest 2026-12-16",
+      "source": "https://quranpedia.net/book/341",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Classical lexical glosses only; modern introductions, colophon, and notes omitted."
+    },
+    "ibn-abi-zamanin": {
+      "bytes": 503906,
+      "sha256": "8241b64e0e1c7c795b4f5c4246ac7bf4d58ac713517cf38fb7296847a5b8238c",
+      "preparedJsonSha256": "9831229e290115c9045c70038806c9fc244110b2b801a29640c12271242b4750",
+      "catalogueSha256": "8c04b94658d1d87a71f31589ebfe893dae3bec812a000a56dcb79da2cff9ce0e",
+      "version": "Quranpedia.net book 520, 2026-08-10; approved dump manifest 2026-12-16; prepared reviewed-1",
+      "source": "https://quranpedia.net/book/520",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Classical Arabic text only; original wording, Qur’anic quotes and diacritics retained. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. The 4,784 admitted passages are independently selected by verse anchors. Modern apparatus, forward headings and unverified or absent addresses are omitted.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "7169144a149eab09f5e7711dd4d05ffc13aba51216229b3530ac160748eabd19"
+    }
   },
   "withheld": {
     "baghawi": "Tafsir Center digital witness: exact public publication scope under conflicting project notices under review.",
@@ -21,5 +106,23 @@
     "saadi": "Exact modern edition and applicable publication scope under review.",
     "muyassar": "Rights in this contemporary text and edition under review.",
     "mukhtasar": "Contemporary rights and imprint do not currently match the upstream provenance record."
-  }
+  },
+  "releaseNotes": [
+    {
+      "id": "ibn-abi-zamanin",
+      "summary": "Added the reviewed classical text of Ibn Abī Zamanīn from Quranpedia.net book 520 (data 2026-08-10; manifest 2026-12-16).",
+      "accepted": 4784,
+      "checked": [
+        "5:32",
+        "5:33"
+      ],
+      "omitted": [
+        "5:36",
+        "5:39",
+        "5:40"
+      ],
+      "reason": "The input row at 5:36 starts with 5:37. No matched address rows exist at 5:39 or 5:40. These are edition coverage gaps, not statements about the author's printed book.",
+      "verification": "4,784 accepted logical verse/locator records checked for address/order; 18 entries in 5:20–40 independently compared against the underlying witness. No modern footnotes or ambiguous ranges."
+    }
+  ]
 }

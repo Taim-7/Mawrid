@@ -67,6 +67,10 @@ def source_note(policy):
              "Only the following reviewed text payloads are served. The publisher edition, attribution, exact main text and retained translation notes were not changed by web packaging. The source names describe these exact digital witnesses, not other editions.", ""]
     for name, meta in policy["payloads"].items():
         lines.extend([f"- **{name}**: [{meta['version']}]({meta['source']}); [terms]({meta['terms']}). {meta['basis']}"])
+    for note in policy.get("releaseNotes", []):
+        lines.extend(["", "## Review note", "", note["summary"], "",
+                      f"Admitted verses: {note['accepted']:,}. Includes {', '.join(note['checked'])}; omits {', '.join(note['omitted'])}. {note['reason']}",
+                      note["verification"]])
     lines.extend(["", "Data packaging: unchanging Brotli-compressed payloads split into same-origin transport parts. Sequential concatenation produces the original approved compressed bytes. The Qur’an full Tanzil notice, Noto font and decoder notices accompany the site. Wikisource contributions are not relicensed under the application’s terms.", ""])
     return "\n".join(lines)
 
@@ -139,9 +143,9 @@ def build(payload_html, output, policy, supplements):
 
     # Construct only the served catalogue: legacy, user-defined, and withheld
     # source payloads never enter the HTML/JSON or deployment tree.
-    displayed = [q for q in cfg["sources"] if q["id"] in assets and q["id"] in raw_catalog]
+    displayed = [q for q in cfg["sources"] if q["id"] in assets and q["id"] in raw_catalog and q["id"] not in metadata]
     displayed.extend(metadata.values())
-    if {x["id"] for x in displayed} != set(assets)-{"quran"}:
+    if len(displayed)!=len(assets)-1 or {x["id"] for x in displayed} != set(assets)-{"quran"}:
         raise ValueError("Public source choice lacks matching reviewed metadata")
     held = [{"title":raw_catalog[n]["title"],"url":raw_catalog[n].get("url","")} for n in policy["withheld"]]
     view={"surahs":cfg["surahs"],"sources":displayed,"releaseVersion":cfg["releaseVersion"],
@@ -163,6 +167,7 @@ def build(payload_html, output, policy, supplements):
   <button id="download-manifest" type="button" disabled>حفظ بيانات مصادر المعاينة</button>
   <p class="muted small">تُحمّل المصادر المختارة من هذا الموقع. لا يحتاج مورد إلى ملفات من جهازك أو حساب.</p>
   <p id="site-notices" class="small">إشعارات: <a href="notices/Tanzil-notice.txt">مشروع تنزيل</a> · <a href="notices/Noto-font-notice.txt">الخطوط</a> · <a href="notices/Brotli-decoder-LICENSE.txt">قارئ البيانات</a> · <a href="data-sources.json">بيانات النسخ والترخيص</a></p>
+  <p class="small"><a href="source-notes.md">ملاحظات مراجعة المصادر</a></p>
   <div id="permission-known"></div>
   <details id="withheld" hidden><summary>مصادر غير متاحة في نسخة الويب</summary><ul id="permission-check"></ul></details>
  </details>
@@ -178,7 +183,7 @@ def build(payload_html, output, policy, supplements):
     files["index.html"]=template.encode("utf-8")
     for name in NOTICE_NAMES:
         files[f"notices/{name}"]=(ROOT/"notices"/name).read_bytes()
-    files["data-sources.json"]=(json.dumps({"edition":policy["edition"], "payloads":policy["payloads"]},
+    files["data-sources.json"]=(json.dumps({"edition":policy["edition"], "payloads":policy["payloads"], "review":policy.get("releaseNotes", [])},
                       ensure_ascii=False,indent=2)+"\n").encode()
     files["source-notes.md"]=source_note(policy).encode()
     coverage={"files":{name:{"size":len(content),"sha256":digest(content)} for name,content in sorted(files.items())}}
