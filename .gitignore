@@ -1,0 +1,17 @@
+__pycache__/
+node_modules/
+.playwright/
+test-results/
+dist/
+out/
+data/
+downloads/
+reviewed-supplements/
+*.zip
+*.pdf
+*.br
+*.gz
+*.bak
+*Tafsir Atlas.html
+*atlas-fixture.html
+*atlas-backup.json
