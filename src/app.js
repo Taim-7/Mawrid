@@ -43,33 +43,23 @@ function save(contents,name,mime){
 function digits(v){return String(v).trim().replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776))}
 function number(v){const x=digits(v);return /^[0-9]{1,3}$/.test(x)?Number(x):null}
 function displayTitle(s){const group=imported.get(s.id);return s.custom&&group?.length?group[0].title:s.title;}
-function selected(s){return !s.placeholder&&!s.legacy&&(s.kind==='translation'||!!s.reference||!!$('data-'+s.id)||imported.has(s.id))}
+function selected(s){return !!s&&!s.placeholder&&!s.legacy&&(!!$('data-'+s.id)||imported.has(s.id));}
 function makeChoice(s,parent){
  const label=node('label',null,'choice'), box=node('input');box.type='checkbox';box.value=s.id;box.checked=marked.has(s.id);box.id='select-'+s.id;
- box.disabled=!!s.placeholder;
- box.addEventListener('change',()=>{box.checked?marked.add(s.id):marked.delete(s.id);invalidate();persistPreferences()});label.append(box);
- const words=node('span',displayTitle(s));const sub=imported.has(s.id)?'من ملفاتك':(s.badge||(s.reference?'إحالات وروابط':s.kind==='translation'&&!$('data-'+s.id)?'يمكن فتح نسخة محلية':'متاح دون اتصال'));
- if(s.kind==='translation'){words.lang='en';words.dir='ltr';}
- label.append(words);const meta=node('small',sub,'choice-meta');meta.dir='rtl';label.append(meta);parent.append(label);
+ box.addEventListener('change',()=>{box.checked?marked.add(s.id):marked.delete(s.id);invalidate();persistPreferences()});
+ const words=node('span',displayTitle(s));if(s.kind==='translation'){words.lang='en';words.dir='ltr';}
+ label.append(box,words);parent.append(label);
 }
 function paintSources(){
- const choices=$('choices'), tr=$('translation-choice'), rf=$('reference-choice'), rp=$('report-choice'), inv=$('inventory'), importMenu=$('import-source');
- for(const parent of [choices,tr,rf,rp,inv])parent.replaceChildren();
- const old=importMenu.value;importMenu.replaceChildren();
+ const tafsir=$('choices'), translations=$('translation-choice'), importMenu=$('import-source');
+ const old=importMenu.value;
+ for(const parent of [tafsir,translations,importMenu])parent.replaceChildren();
  for(const s of cfg.sources){
-   if(s.legacy)continue;
-   if(s.kind==='translation')makeChoice(s,tr);
-   else if(selected(s)){
-      makeChoice(s,s.kind==='reports'?rp:s.reference?rf:choices);
-   }else{
-      const li=node('li'), title=s.url?safeLink(s.url,s.title):node('strong',s.title);
-      li.append(title,document.createTextNode(' — '+(s.note||'يتطلب نصًا محليًا.')));for(const item of s.researchLinks||[])li.append(document.createTextNode(' · '),safeLink(item.url,item.title));
-      inv.append(li);
-   }
-   if(!s.placeholder){const opt=node('option',s.title);opt.value=s.id;importMenu.append(opt);}
+   if(s.legacy||s.placeholder)continue;
+   if(selected(s))makeChoice(s,s.kind==='translation'?translations:tafsir);
+   const opt=node('option',s.title);opt.value=s.id;importMenu.append(opt);
  }
  if(map.has(old)&&!map.get(old).placeholder&&!map.get(old).legacy)importMenu.value=old;
- $('other').classList.toggle('hidden',!inv.children.length);
  paintImportChoice();paintSelection();
 }
 function paintSelection(){
@@ -196,19 +186,14 @@ function setRange(change=false){
  paintSelection();
 }
 function label(s,a,b=a){return s+':'+a+(b!==a?'–'+b:'')}
-function gaps(arr){
- const r=[];
- for(const x of arr){const a=r.at(-1);if(a&&a[1]+1===x)a[1]=x;else r.push([x,x]);}
- return r.map(([a,b])=>a===b?String(a):a+'–'+b).join('، ');
-}
 async function compose(s,first,last){
  const arabic=$('export-arabic').checked, q=arabic?await fromPack('quran',s.number):null, rows=[], sources=[];
  for(let a=first;a<=last;a++){
   const text=q?q[a-1]:null;if(q&&(typeof text!=='string'||!text))throw new Error('تعذّر التحقق من نص الآية '+a+'.');
   rows.push([a,text]);
  }
- for(const source of cfg.sources.filter(x=>marked.has(x.id))){
-   const passes=[], covered=new Set(), parts=[];
+ for(const source of cfg.sources.filter(x=>marked.has(x.id)&&selected(x))){
+   const passes=[], parts=[];
    if($('data-'+source.id)){
     const found=await fromPack(source.id,s.number);
     parts.push({type:'bundled',edition:source.edition,found});
@@ -222,17 +207,13 @@ async function compose(s,first,last){
      const record={a,b,text,locator:source.kind==='translation'?'':extra||'',notes:source.kind==='translation'?extra||'':'',part:p};
      const k=JSON.stringify([p.type,p.edition,p.title,a,b,text,record.locator,record.notes]);
      if(localDedup.has(k))continue;localDedup.add(k);
-     for(let v=Math.max(a,first);v<=Math.min(b,last);v++)covered.add(v);
      passes.push(record);
     }
    }
    passes.sort((a,b)=>a.a-b.a||a.b-b.b||(a.part.type==='file')-(b.part.type==='file'));
-   const refs=source.reference?.lessons[String(s.number)]?.filter(l=>l[0]<=last&&l[1]>=first)||[];
-   const index=source.reference?.indices[String(s.number)]||source.reference?.url||null;
-   const missing=rows.map(r=>r[0]).filter(x=>!covered.has(x));
-   sources.push({source,passes,missing,parts,coveredCount:covered.size,refs,index});
+   if(passes.length)sources.push({source,passes});
  }
- return {surah:s,first,last,rows,sources,arabic,pack:activePack(),translations:sources.filter(x=>x.source.kind==='translation'),commentaries:sources.filter(x=>x.source.kind==='tafsir'),reports:sources.filter(x=>x.source.kind==='reports'),added:AtlasLocal.matches(additions,activePack(),s.number,first,last,true)};
+ return {surah:s,first,last,rows,sources,arabic,pack:activePack(),translations:sources.filter(x=>x.source.kind==='translation'),commentaries:sources.filter(x=>x.source.kind!=='translation'),added:AtlasLocal.matches(additions,activePack(),s.number,first,last,true)};
 }
 function cleanedFilename(r){
  const name=(r.surah.fileName||r.surah.translit||String(r.surah.number)).normalize('NFKD').replace(/\p{M}/gu,'').replace(/['’ʻʿʾ]/gu,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -252,51 +233,33 @@ function terms(r){
  if(r.arabic)notes.push({name:cfg.quranNotice,en:true});
  return notes;
 }
-function missingLabel(x){
- if(x.index&&!x.passes.length)return x.refs.length?'إحالات للقراءة؛ لا يُنقل نص هذه المواضع.':'لا توجد إحالة متحقّقة لهذه الآيات.';
- if(!x.passes.length)return 'لا نص متاح لهذه الآيات في النسخة المختارة.';
- if(x.missing.length)return 'لا نص متاح للآيات: '+gaps(x.missing)+'.';
- return '';
-}
-function formatRef(r, a, b, title, locator){
- return '['+label(r.surah.number,a,b)+'] '+(title||'إحالة للقراءة')+(locator?' · '+locator:'');
-}
 function asTxt(r){
  const s=r.surah.number, lines=[rangeTitle(r)];
  if(r.pack)lines.push(r.pack);
- if(r.arabic){
-  lines.push('','نص الآيات');
-  for(const [v,t] of r.rows)lines.push('['+label(s,v)+'] '+t);
- }
  if(r.translations.length){
   lines.push('','ترجمات معاني الآيات');
   for(const x of r.translations){
    lines.push('',x.source.translator||displayTitle(x.source));
-   const missing=missingLabel(x);if(missing)lines.push(missing);
    for(const p of x.passes){
-    lines.push('['+label(s,p.a)+'] '+p.text+(p.part.type==='file'?' — '+p.part.edition:''));
+    lines.push('['+label(s,p.a)+'] '+p.text);
     if(p.notes)lines.push(p.notes);
    }
   }
  }
- function commentary(heading, list){
-  if(!list.length)return;
-  if(heading)lines.push('',heading);
-  for(const x of list){
-   lines.push('',x.source.title);
-   const missing=missingLabel(x);if(missing)lines.push(missing);
-   for(const [a,b,,title,locator] of x.refs)lines.push(formatRef(r,a,b,title,locator));
-   for(const p of x.passes){
-    const meta=[p.part.type==='file'?p.part.title+' · '+p.part.edition:'',p.locator].filter(Boolean).join(' · ');
-    lines.push('','['+label(s,p.a,p.b)+']'+(meta?' '+meta:''),p.text);
-   }
-  }
+ if(r.arabic){
+  lines.push('','نص الآيات');
+  for(const [v,t] of r.rows)lines.push('['+label(s,v)+'] '+t);
  }
  const written=r.added.filter(x=>x.kind==='written'), recordings=r.added.filter(x=>x.kind==='recording');
- if(r.commentaries.length||written.length)lines.push('','التفسير العربي');
- commentary(null,r.commentaries);
+ if(r.commentaries.length||written.length)lines.push('','التفسير');
+ for(const x of r.commentaries){
+  lines.push('',x.source.title);
+  for(const p of x.passes){
+   const info=[p.part.type==='file'?p.part.title:'',p.locator].filter(Boolean).join(' · ');
+   lines.push('','['+label(s,p.a,p.b)+']'+(info?' '+info:''),p.text);
+  }
+ }
  if(written.length){lines.push('','نصوص تفسير أضفتها');for(const x of written)appendLocalText(lines,x,r);}
- commentary('روايات وآثار في التفسير',r.reports);
  if(recordings.length){lines.push('','تفريغ تسجيلات أضفتها');for(const x of recordings)appendLocalText(lines,x,r);}
  const credits=terms(r);if(credits.length)lines.push('','نسبة النصوص',...credits.map(x=>x.name+(x.uri?' · '+x.url:'')));
  return lines.join('\n')+'\n';
@@ -311,13 +274,9 @@ function asManifest(r){
   if(s.licenseUrl)lines.push('حقوق الاستخدام: '+s.licenseUrl);
   if(s.license)lines.push(s.license);
   if(s.notice&&hasBundled)lines.push(s.notice);
-  if(x.index)lines.push('الفهرس: '+x.index);
-  if(s.reference?.note)lines.push(s.reference.note);
-  for(const [a,b,u,t,loc] of x.refs)lines.push(formatRef(r,a,b,t,loc)+' · '+u);
-  for(const p of x.parts.filter(p=>p.type==='file')){
+  for(const p of new Set(x.passes.map(p=>p.part).filter(p=>p.type==='file'))){
    lines.push('نسخة محلية: '+p.title+' · '+p.edition+(p.sourceUrl?' · '+p.sourceUrl:''));
   }
-  const missing=missingLabel(x);if(missing)lines.push(missing);
  }
  for(const x of r.added){
   lines.push('',pieceTitle(x),'['+label(x.surah,x.first,x.last)+'] · إضافة محلية');
@@ -332,7 +291,7 @@ function section(head,level=3){const s=node('section',null,'section');s.append(n
 function rangeMeta(r,p){
  const h=node('p',null,'source-locator');
  h.append(nb(label(r.surah.number,p.a,p.b)));
- const detail=[p.part.type==='file'?p.part.title+' · '+p.part.edition:'',p.locator].filter(Boolean).join(' · ');
+ const detail=[p.part.type==='file'?p.part.title:'',p.locator].filter(Boolean).join(' · ');
  if(detail)h.append(node('span',detail));
  return h;
 }
@@ -345,10 +304,9 @@ function printTree(target,r,lim=Infinity,print=false){
  if(!print){
   target.append(node('p','معاينة مختصرة. النسخة المحفوظة تتضمّن كامل النص المتاح.','preview-intro'));
   const groups=[
-   ['preview-ayahs','الآيات',r.arabic],
    ['preview-verses','الترجمات',r.translations.length],
+   ['preview-ayahs','الآيات',r.arabic],
    ['preview-commentary','التفسير',r.commentaries.length||r.added.some(x=>x.kind==='written')],
-   ['preview-reports','الروايات',r.reports.length],
    ['preview-recording-additions','التفريغ',r.added.some(x=>x.kind==='recording')]
   ].filter(([, , present])=>present);
   if(groups.length>1){
@@ -361,6 +319,23 @@ function printTree(target,r,lim=Infinity,print=false){
    target.append(n);
   }
  }
+ if(r.translations.length){
+  const group=section('ترجمات معاني الآيات',print?2:3);group.id=print?'print-verses':'preview-verses';
+  for(const x of r.translations){
+   const {source,passes}=x;
+   const e=section(source.translator||displayTitle(source),print?3:4);e.classList.add('translation-source');e.dataset.source=source.id;
+   e.firstChild.lang='en';e.firstChild.dir='ltr';
+   const list=node('ol',null,'verse-grid');list.dir='ltr';list.lang='en';
+   for(const p of passes.slice(0,lim)){
+    const line=node('li',null,'translation-pass'), v=node('div',null,'translation-body');
+    v.append(node('p',p.text));
+    if(p.notes)v.append(node('p',p.notes,'small muted translation-note'));
+    line.append(nb(label(r.surah.number,p.a)),v);list.append(line);
+   }
+   e.append(list);group.append(e);
+  }
+  target.append(group);
+ }
  if(r.arabic){
   const q=section('نص الآيات',print?2:3), list=node('ol',null,'verse-grid');q.id=print?'print-ayahs':'preview-ayahs';
   for(const [v,t] of r.rows.slice(0,lim)){
@@ -368,36 +343,9 @@ function printTree(target,r,lim=Infinity,print=false){
   }
   q.append(list);target.append(q);
  }
- if(r.translations.length){
-  const group=section('ترجمات معاني الآيات',print?2:3);group.id=print?'print-verses':'preview-verses';
-  for(const x of r.translations){
-   const {source,passes}=x;
-   const e=section(source.translator||displayTitle(source),print?3:4);e.classList.add('translation-source');e.dataset.source=source.id;
-   e.firstChild.lang='en';e.firstChild.dir='ltr';
-   const missing=missingLabel(x);if(missing)e.append(node('p',missing,'gaps small'));
-   const list=node('ol',null,'verse-grid');list.dir='ltr';list.lang='en';
-   for(const p of passes.slice(0,lim)){
-    const line=node('li',null,'translation-pass'), v=node('div',null,'translation-body');
-    v.append(node('p',p.text));
-    if(p.notes)v.append(node('p',p.notes,'small muted translation-note'));
-    if(p.part.type==='file')v.append(node('p',p.part.edition,'meta'));
-    line.append(nb(label(r.surah.number,p.a)),v);list.append(line);
-   }
-   e.append(list);group.append(e);
-  }
-  target.append(group);
- }
  function addSource(group,x){
-  const b=section(x.source.title,print?3:4), missing=missingLabel(x);
+  const b=section(x.source.title,print?3:4);
   b.dataset.source=x.source.id;
-  if(missing)b.append(node('p',missing,'gaps small'));
-  if(x.refs.length){
-   const list=node('ul',null,'trail');
-   for(const [a,c,u,title,locator] of x.refs){
-    const row=node('li');row.append(nb(label(r.surah.number,a,c)),safeLink(u,title||'إحالة للقراءة'));
-    if(locator)row.append(node('span',' · '+locator,'muted small'));list.append(row);
-   }b.append(list);
-  }
   for(const p of x.passes.slice(0,lim)){
    const row=node('div',null,'passage');
    row.append(rangeMeta(r,p),node('p',p.text,'text-block'));b.append(row);
@@ -406,7 +354,7 @@ function printTree(target,r,lim=Infinity,print=false){
  }
  const written=r.added.filter(x=>x.kind==='written'), recordings=r.added.filter(x=>x.kind==='recording');
  if(r.commentaries.length||written.length){
-  const arabic=section('التفسير العربي',print?2:3);arabic.id=print?'print-commentary':'preview-commentary';
+  const arabic=section('التفسير',print?2:3);arabic.id=print?'print-commentary':'preview-commentary';
   for(const x of r.commentaries)addSource(arabic,x);
   if(written.length){
    const own=section('نصوص تفسير أضفتها',print?3:4);own.classList.add('local-page-gap');
@@ -415,11 +363,6 @@ function printTree(target,r,lim=Infinity,print=false){
    arabic.append(own);
   }
   target.append(arabic);
- }
- if(r.reports.length){
-  const reports=section('روايات وآثار في التفسير',print?2:3);reports.id=print?'print-reports':'preview-reports';
-  for(const x of r.reports)addSource(reports,x);
-  target.append(reports);
  }
  if(recordings.length){
   const media=section('تفريغ تسجيلات أضفتها',print?2:3);media.id=print?'print-recording-additions':'preview-recording-additions';
@@ -477,7 +420,6 @@ function paintPermissions(){
  }
  const q=node('p',null,'small');q.append(node('span','نص المصحف: '),safeLink('https://tanzil.net/','مشروع تنزيل، نسخة 1.1'));known.append(q);
 }
-$('licence-jump').addEventListener('click',()=>{$('licensing').open=true;});
 
 function prefs(){
  const surah=Number($('surah').value), first=number($('first').value), last=number($('last').value);
@@ -491,7 +433,7 @@ function normalizePrefs(p, transfer=false){
    throw new Error('الإعدادات في الملف غير صالحة.');
  return {surah:p.surah,first:p.first,last:p.last,
    selected:[...new Set(p.selected.map(key=>key==='abdel-haleem'?'hilali-khan':key).filter(key=>typeof key==='string'&&map.has(key)&&!map.get(key).placeholder&&!map.get(key).legacy))],
-   arabic:p.arabic===true,updateAuto:transfer?false:p.updateAuto===true,pack:AtlasLocal.packName(typeof p.pack==='string'?p.pack:''),
+   arabic:p.arabic===true,updateAuto:p.updateAuto===false?false:(transfer?$('update-auto').checked:p.updateAuto!==false),pack:AtlasLocal.packName(typeof p.pack==='string'?p.pack:''),
    localFlags:Array.isArray(p.localFlags)?p.localFlags.slice(0,100).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='boolean'):[]};
 }
 function applyPrefs(good){
@@ -579,7 +521,8 @@ async function checkUpdates(){
   const result=await AtlasUpdate.check(APP_VERSION);out.replaceChildren();
   const msg={
     new:'إصدار '+result.version+' متاح. نزّل الملف من GitHub وافتحه بنفسك.',
-    current:'الإصدار المنشور المتاح ليس أحدث من إصدارك.',
+    current:'هذا أحدث إصدار متاح للتنزيل.',
+   'no-asset':'لا توجد حزمة Mawrid قابلة للتحقق لهذا الإصدار بعد.',
     'private-or-unavailable':'لا يمكن قراءة الإصدارات هنا. افتح GitHub بعد تسجيل الدخول إذا كان المستودع خاصًا.',
     offline:'تعذّر الاتصال بـ GitHub. يمكنك متابعة العمل دون اتصال.',
     unavailable:'تعذّر جلب معلومات التحديث من GitHub الآن.',
@@ -605,15 +548,15 @@ async function initialize(){
   try{const raw=localStorage.getItem(PREF_KEY);if(raw)applyPrefs(normalizePrefs(JSON.parse(raw)));}catch{}
  }
  finally{ready=true;$('prepare').disabled=false;setRange();paintSources();paintPermissions();paintAdditions();}
- if($('update-auto').checked)checkUpdates();
+ if($('update-auto').checked&&navigator.onLine!==false)checkUpdates();
 }
 $('settings-jump').addEventListener('click',()=>{$('settings').open=true;});
 $('surah').addEventListener('change',()=>{setRange(true);persistPreferences()});
 $('first').addEventListener('input',()=>invalidate());
 $('last').addEventListener('input',()=>invalidate());
 for(const id of ['first','last'])$(id).addEventListener('blur',()=>persistPreferences());
-$('all').addEventListener('click',()=>{for(const s of cfg.sources)if(s.kind!=='translation'&&!s.manual&&selected(s))marked.add(s.id);paintSources();invalidate();persistPreferences();$('all').focus();});
-$('clear').addEventListener('click',()=>{marked.clear();paintSources();invalidate();persistPreferences();$('clear').focus();});
+$('all').addEventListener('click',()=>{for(const s of cfg.sources)if(s.kind!=='translation'&&selected(s))marked.add(s.id);paintSources();invalidate();persistPreferences();$('all').focus();});
+$('clear').addEventListener('click',()=>{for(const s of cfg.sources)if(s.kind!=='translation')marked.delete(s.id);paintSources();invalidate();persistPreferences();$('clear').focus();});
 $('import-now').addEventListener('click',addFiles);
 $('download-template').addEventListener('click',sampleFile);
 $('import-source').addEventListener('change',()=>{paintImportChoice();displayStatus('',false,$('import-status'));});
@@ -643,6 +586,7 @@ $('form').addEventListener('submit',async e=>{
  try{
   const r=await compose(s,first,last);
   if(version!==rev)return;
+  if(!r.arabic&&!r.sources.length&&!r.added.length){displayStatus('لا نص للآيات المختارة في هذه المصادر.',true);return;}
   current=r;
   printTree($('preview'),r,8);$('preview').classList.remove('hidden');
   for(const id of ['copy-text','download-text','print','download-manifest'])$(id).disabled=false;

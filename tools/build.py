@@ -49,6 +49,8 @@ def fixture_payloads():
     return {k:base64.b64encode(compress(json.dumps(v,separators=(',',':')).encode())).decode('ascii') for k,v in {
       'quran':{'5':['SIMULATED-VERSE-'+str(i) for i in range(1,121)]},
       'saheeh':{'5':[[32,32,'SIMULATED TRANSLATION FOR TESTS',''],[33,33,'SIMULATED SECOND VERSE','']]},
+      'hilali-khan':{'5':[[32,32,'TEST HILALI PLACEHOLDER ONLY','']], '2':[[125,125,'ANOTHER SYNTHETIC TEXT','']]},
+      'ibn-qutaybah':{'5':[[32,32,'TEST LEXICAL PLACEHOLDER ONLY','TEST PAGE']]},
       'baghawi':{'5':[[32,33,'SIMULATED ARABIC-SOURCE MARKER','FIXTURE']]}}.items()}
 def build(data, out, testing=False):
     cfg=json.loads((SRC/'catalog.json').read_text())

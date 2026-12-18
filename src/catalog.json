@@ -14870,6 +14870,18 @@
         },
         "note": "تُعرض المواضع المتحقّقة فقط. لا يُستنتج من غياب إحالة أن الكتاب لا يفسّر الآية."
       }
+    },
+    {
+      "id": "ibn-qutaybah",
+      "title": "غريب القرآن لابن قتيبة",
+      "kind": "tafsir",
+      "edition": "غريب القرآن لابن قتيبة؛ تحقيق سعيد اللحّام؛ النسخة النصية للموسوعة القرآنية 341؛ يُنقل المتن المتحقّق منه دون الحواشي الحديثة.",
+      "credit": "Quranpedia.net · 2026-08-10",
+      "creditGroup": "quranpedia",
+      "scope": "شروح المفردات ذات المواضع المتحقّقة؛ لا تُدرج الإحالة المجرّدة بوصفها تفسيرًا، ولا يُستكمل الفراغ بمواضع مجاورة.",
+      "url": "https://quranpedia.net/book/341",
+      "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "license": "الرخصة المنشورة لبيانات الموسوعة القرآنية، إصدار البيانات 2026-08-10؛ المتن التراثي دون الحواشي الحديثة."
     }
   ],
   "quranNotice": "PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK\n Tanzil Quran Text (Uthmani, Version 1.1)\n Copyright (C) 2007-2026 Tanzil Project\n License: Creative Commons Attribution 3.0\n This copy of the Quran text is carefully produced, highly \n verified and continuously monitored by a group of specialists \n at Tanzil Project.\n TERMS OF USE:\n - Permission is granted to copy and distribute verbatim copies \n   of this text, but CHANGING IT IS NOT ALLOWED.\n - This Quran text can be used in any website or application, \n   provided that its source (Tanzil Project) is clearly indicated, \n   and a link is made to tanzil.net to enable users to keep\n   track of changes.\n - This copyright notice shall be included in all verbatim copies \n   of the text, and shall be reproduced appropriately in all files \n   derived from or containing substantial portion of this text.\n Please check updates at: http://tanzil.net/updates/",
@@ -14988,7 +15000,7 @@
       "ask": "تحقّق من حق إعادة استعمال متن النسخة الرقمية، ونشر المقتطفات منفصلةً عن مقدّمة المحقّق وحواشيه."
     }
   },
-  "releaseVersion": "v1.4.0",
+  "releaseVersion": "v1.5.0",
   "supplementProvenance": {
     "ath-thawri": {
       "sha256": "60cfe99ca65e57230cb32f05684021c1e2d439ca1cdf33408fe5b648d9d2233c",

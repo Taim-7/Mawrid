@@ -1,12 +1,12 @@
 # Mawrid | مورد
 
-Collect translations of the meanings of Qur’an verses, Arabic tafsir, and related reports in one document. The app runs offline in your browser and preserves the wording of the sources.
+Collect translations of the meanings of Qur’an verses, tafsir, and related reports in one document. The app runs offline in your browser and preserves the wording of the sources. Built with help from AI.
 
 ## Open and use
 
-Extract **Mawrid_v1.4.0.zip** and open **Mawrid.html** in a current Edge, Chrome, or Firefox. Choose a sūrah and range, select the sources, then choose **اعرض المعاينة**. Copy the text, download TXT, or choose PDF and save it from your browser’s print dialog. Preview shows an excerpt; the file includes all available text for your range. A gap only means that the selected copy does not provide text for that verse.
+Extract **Mawrid_v1.5.0.zip** and open **Mawrid.html** in a current Edge, Chrome, or Firefox. Choose a sūrah and range, select the sources, then choose **اعرض المعاينة**. Copy the text, download TXT, or choose PDF and save it from your browser’s print dialog. Preview shows an excerpt; the file includes all available text for your range. An export contains only passages found for the selection; a title does not appear when its text is absent.
 
-Saheeh International and the joint al-Hilali and Muhsin Khan translation are both included and selectable, with their original footnotes. Translations are kept apart from Arabic tafsir. Choose **أدرج نصّ الآيات بالعربية أيضًا** if you also want the Arabic verses. It is off initially. The TXT and PDF contain the text, verse numbers, useful locators, and brief required credits. Under **بيانات المصادر**, save a separate file with edition details, source links, and permissions. See [Source notes](docs/sources.md).
+Saheeh International and the joint al-Hilali and Muhsin Khan translation are both included and selectable, with their original footnotes. Translations are kept apart from tafsir. Choose **أدرج نصّ الآيات بالعربية أيضًا** if you also want the Arabic verses. It is off initially. The TXT and PDF contain the text, verse numbers, useful locators, and brief required credits. Optional edition details and permissions are under **الإعدادات والتحديثات → المصادر والتراخيص**, not in the reading flow. See [Source notes](docs/sources.md).
 
 ## Add your own passages
 
@@ -14,13 +14,13 @@ Use **نصّ تفسير +** to paste a passage, or **تفريغ تسجيل +** t
 
 Original caption timing is retained and can link to the optional YouTube video in the PDF. An automatic caption is not an authoritative written source. The app does not download videos, upload recordings, or contact a transcription service. For a lawful local transcription workflow and caption availability, see [Recordings](docs/recordings.md).
 
-Open **افتح نسخة من جهازك** to add a source edition by JSON or an English translation by verse-numbered JSON/TXT/TSV. The sample format is built into the import controls. References that do not include text are marked as such. Only import and share material you have permission to use.
+If you already have a permitted local edition, use **الإعدادات والتحديثات → ملفات محلية متقدمة**. The sample format is built into those import controls. Only import and share material you have permission to use.
 
 ## Updating and preserving your files
 
 If you are moving from **Tafsir Atlas**, export a backup in the old version first. Open **Mawrid.html**, choose **الإعدادات**, and restore that backup. Local files are stored by your browser and may not follow a rename, folder move, or browser change without a backup. The two retired translation slots remain in restored backups if present, but are not displayed or exported. A backup can contain private notes and licensed text; do not share it indiscriminately.
 
-Update checks are off by default. An explicit check requests only the latest release metadata for the original GitHub repository, without sending your data or credentials. If GitHub doesn’t expose private release metadata, sign in and open the [release page](https://github.com/Taim-7/tafsir-atlas/releases) yourself. The app does not automatically download or install updates.
+The app checks the public [Mawrid releases](https://github.com/Taim-7/mawrid/releases) endpoint when launched online, unless you turn off update checks in **Settings**. It sends no books, notes, account credentials, or location. If a verified release has a Mawrid download, the app links you to the release page; it does not download or install it. A private or unavailable release page, bad response, or offline network does not stop the app from working.
 
 ## Develop and test
 

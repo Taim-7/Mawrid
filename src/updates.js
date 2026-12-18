@@ -1,6 +1,6 @@
-/* Only this public metadata endpoint is contacted, and only after opt-in or an explicit check. */
+/* Only this public metadata endpoint is contacted, when automatic checking is enabled or explicitly requested. */
 const AtlasUpdate = (() => {
-  const repo = 'Taim-7/tafsir-atlas';
+  const repo = 'Taim-7/mawrid';
   const releaseHome = 'https://github.com/'+repo+'/releases';
   const endpoint = 'https://api.github.com/repos/'+repo+'/releases/latest';
   function releaseNumber(tag) {
@@ -16,13 +16,13 @@ const AtlasUpdate = (() => {
     const version=releaseNumber(record.tag_name), installed=releaseNumber(current);
     const url=releaseHome+'/tag/'+record.tag_name;
     if (!version || !installed || record.html_url !== url) return null;
-    const approvedNames=['Mawrid_'+record.tag_name+'.zip','Tafsir_Atlas_'+record.tag_name+'.zip'];
+    const assetName='Mawrid_'+record.tag_name+'.zip';
     const assets=Array.isArray(record.assets)?record.assets:[];
-    const matches=approvedNames.map(name=>assets.filter(x=>x?.name===name)).find(group=>group.length)||[];
+    const matches=assets.filter(x=>x?.name===assetName);
     const asset=matches[0];
     const exact=matches.length===1&&asset.browser_download_url===releaseHome+'/download/'+record.tag_name+'/'+asset.name&&
       asset.state==='uploaded'&&Number.isSafeInteger(asset.size)&&asset.size>0?asset:null;
-    return {version:record.tag_name, kind:compare(version,installed)>0?'new':'current', url,
+    return {version:record.tag_name, kind:!exact?'no-asset':compare(version,installed)>0?'new':'current', url,
       assetName:exact?.name||null,
       digest:exact && typeof exact.digest==='string'&&/^sha256:[0-9a-f]{64}$/u.test(exact.digest) ? exact.digest.slice(7) : null};
   }

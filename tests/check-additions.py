@@ -62,7 +62,7 @@ def check(path,pdf=None,shot=None):
   expect(loc('#local-list li')).to_have_count(2)
   t=txt()
   assert EDITED in t and 'بحث المائدة' in t and 'تتمةٌ غير مدقّقة.' in t and 'https://www.youtube.com/' not in t and '00:00:05.100' in t
-  assert t.index('ترجمات معاني الآيات') < t.index('التفسير العربي') < t.index(EDITED) < t.index('تفريغ تسجيلات أضفتها') < t.index('تتمةٌ غير مدقّقة.')
+  assert t.index('ترجمات معاني الآيات') < t.index('التفسير') < t.index(EDITED) < t.index('تفريغ تسجيلات أضفتها') < t.index('تتمةٌ غير مدقّقة.')
   assert 'مادة مستقلّة للحزمة الثانية.' not in t
   # SRT including common Windows UTF-16 BOM, and malformed-file rejection.
   loc('#add-local-recording').click()
