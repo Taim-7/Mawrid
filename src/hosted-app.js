@@ -50,7 +50,7 @@ const sourceTitle=s=>s.id==='makki'?s.title.replace('مكّي','مكي'):s.title
 function makeChoice(s,parent){
  const label=node('label',null,'choice'), box=node('input');box.type='checkbox';box.value=s.id;box.checked=marked.has(s.id);box.id='select-'+s.id;
  box.addEventListener('change',()=>{box.checked?marked.add(s.id):marked.delete(s.id);invalidate();});
- const words=node('span',s.selectionScope?sourceTitle(s)+' ('+s.selectionScope+')':sourceTitle(s));if(isTranslation(s)){words.lang='en';words.dir='ltr';}
+ const words=node('span',sourceTitle(s));if(isTranslation(s)){words.lang='en';words.dir='ltr';}
  label.append(box,words);parent.append(label);
 }
 function paintSources(){
