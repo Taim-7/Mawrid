@@ -45,10 +45,12 @@ function save(contents,name){
 function digits(v){return String(v).trim().replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776))}
 function number(v){const x=digits(v);return /^[0-9]{1,3}$/.test(x)?Number(x):null}
 const isTranslation=s=>s.kind==='translation';
+// This is a reading label only; edition metadata and quoted material are immutable.
+const sourceTitle=s=>s.id==='makki'?s.title.replace('مكّي','مكي'):s.title;
 function makeChoice(s,parent){
  const label=node('label',null,'choice'), box=node('input');box.type='checkbox';box.value=s.id;box.checked=marked.has(s.id);box.id='select-'+s.id;
  box.addEventListener('change',()=>{box.checked?marked.add(s.id):marked.delete(s.id);invalidate();});
- const words=node('span',s.title);if(isTranslation(s)){words.lang='en';words.dir='ltr';}
+ const words=node('span',sourceTitle(s));if(isTranslation(s)){words.lang='en';words.dir='ltr';}
  label.append(box,words);parent.append(label);
 }
 function paintSources(){
@@ -187,7 +189,7 @@ function asTxt(r){
  if(r.translations.length){
   heading(2,'ترجمات معاني الآيات');
   for(const {source,passes} of r.translations){
-   book(source,source.translator||source.title);
+   book(source,source.translator||sourceTitle(source));
    for(const p of passes){
     verse(reference(r,p));lines.push(p.text);
     if(p.notes)lines.push('',noteHeading+':',p.notes);
@@ -200,7 +202,7 @@ function asTxt(r){
  }
  if(r.commentaries.length)heading(2,'التفسير');
  for(const {source,passes} of r.commentaries){
-  book(source,source.title);
+  book(source,sourceTitle(source));
   for(const p of passes){
    verse(reference(r,p));
    if(p.locator)lines.push('الموضع: '+p.locator);
@@ -243,7 +245,7 @@ function printTree(target,r,lim=Infinity,print=false){
   const group=section('ترجمات معاني الآيات',print?2:3);group.id=print?'print-verses':'preview-verses';
   for(const x of r.translations){
    const {source,passes}=x;
-   const e=section(source.translator||source.title,print?3:4);e.classList.add('translation-source');e.dataset.source=source.id;
+   const e=section(source.translator||sourceTitle(source),print?3:4);e.classList.add('translation-source');e.dataset.source=source.id;
    e.firstChild.lang='en';e.firstChild.dir='ltr';
    if(print)appendPrintCredit(e,source);
    const list=node('ol',null,'verse-grid');list.dir='ltr';list.lang='en';
@@ -272,7 +274,7 @@ function printTree(target,r,lim=Infinity,print=false){
   q.append(list);target.append(q);
  }
  function addSource(group,x){
-  const b=section(x.source.title,print?3:4);
+  const b=section(sourceTitle(x.source),print?3:4);
   b.dataset.source=x.source.id;
   if(print)appendPrintCredit(b,x.source);
   for(const p of x.passes.slice(0,lim)){
@@ -303,7 +305,7 @@ function paintPermissions(){
  const known=$('permission-known');
  const q=node('p',null,'small');q.append('نص المصحف: ',safeLink('https://tanzil.net/docs/text_license','مشروع تنزيل، نسخة 1.1'));known.append(q);
  for(const s of cfg.sources){
-  const e=node('article',null,'lic-item');e.append(node('h3',s.title),node('p',sourceMeta({source:s}),'meta'));
+  const e=node('article',null,'lic-item');e.append(node('h3',sourceTitle(s)),node('p',sourceMeta({source:s}),'meta'));
   const links=node('p',null,'lic-links small');
   if(s.url)links.append(safeLink(s.url,'المصدر'));
   if(s.licenseUrl)links.append(safeLink(s.licenseUrl,'الرخصة أو شروط الاستخدام'));
@@ -316,7 +318,12 @@ $('surah').value='5';
 $('version-label').textContent='Mawrid · '+cfg.releaseVersion;
 $('settings-jump').addEventListener('click',e=>{e.preventDefault();$('settings').showModal();});
 $('close-settings').addEventListener('click',()=>$('settings').close());
-$('settings').addEventListener('close',()=>$('settings-jump').focus());
+$('settings').addEventListener('close',()=>{
+ // Native close normally restores the opener. Its queued event can arrive
+ // after the reader has already moved into a range field; never steal that focus.
+ const active=document.activeElement;
+ if(active===document.body||$('settings').contains(active))$('settings-jump').focus({preventScroll:true});
+});
 $('surah').addEventListener('change',()=>setRange(true));
 $('first').addEventListener('input',invalidate);
 $('last').addEventListener('input',invalidate);
@@ -350,7 +357,7 @@ $('copy-text').addEventListener('click',copyCurrent);
 $('download-text').addEventListener('click',()=>{if(current)save(asTxt(current),cleanedFilename(current)+'.txt');});
 $('print').addEventListener('click',()=>{
  if(!current)return;
- const target=$('print-document');printTree(target,current,Infinity,true);target.classList.add('ready');
+ const target=$('print-document');printTree(target,current,Infinity,true);target.classList.toggle('minimum-margins',$('pdf-min-margins').checked);target.classList.add('ready');
  const prior=document.title;document.title=cleanedFilename(current);
  window.addEventListener('afterprint',()=>{document.title=prior;},{once:true});
  requestAnimationFrame(()=>window.print());

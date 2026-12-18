@@ -168,3 +168,9 @@ footer.app-foot{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:w
  #print-document .source-publication,#print-document [data-source]>h3{break-after:avoid}
  #print-document #print-ayahs li{display:flex;gap:2.5mm;align-items:baseline}
 }
+
+.pdf-margins{display:inline-flex;align-items:center;gap:.35rem;color:#254939;margin-inline-end:.9rem;cursor:pointer}
+@media print{
+ @page mawridTight{size:A4;margin:1.5mm .5mm;@bottom-center{content:none}}
+ #print-document.minimum-margins{page:mawridTight}
+}

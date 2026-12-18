@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Use the served page under the real GitHub Pages-style /mawrid/ path."""
 import argparse
+from collections import Counter
+import xml.etree.ElementTree as ET
 import hashlib
 import http.server
 import json
@@ -110,6 +112,12 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         assert el('#settings-jump').count()==1 and el('dialog#settings').count()==1
         assert el('dialog#settings').is_hidden()
         assert not el('#export-arabic').is_checked()
+        assert not el('#pdf-min-margins').is_checked()
+        if 'makki' in cfg['assets']:
+           pinned=next(x['title'] for x in cfg['sources'] if x['id']=='makki')
+           assert 'مكّي' in pinned
+           label_makki=pinned.replace('مكّي','مكي')
+           expect(el('label:has(#select-makki) span')).to_have_text(label_makki)
         assert el('#select-mukhtasar').count()==0
         page.locator('#settings-jump').click()
         expect(el('#permission-known')).to_contain_text('QuranEnc')
@@ -118,8 +126,29 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         el('#close-settings').click()
         assert el('dialog#settings').is_hidden()
         expect(el('#settings-jump')).to_be_focused()
-        el('#last').fill('٣١');el('#first').fill('٣٢');el('#prepare').click()
+        # Native close immediately restores focus; its later close event must
+        # not steal it back if the reader has already moved to an input.
+        focused=page.evaluate("""async () => {
+          const dialog=document.getElementById('settings'), opener=document.getElementById('settings-jump');
+          opener.focus();opener.click();
+          const closed=new Promise(ok=>dialog.addEventListener('close',()=>queueMicrotask(()=>ok(document.activeElement.id)),{once:true}));
+          document.getElementById('close-settings').click();
+          document.getElementById('first').focus();
+          return closed;
+        }""")
+        assert focused=='first',f'Queued dialog close stole focus: {focused}'
+        el('#last').fill('٣١')
+        expect(el('#last')).to_have_value('٣١')
+        el('#first').fill('٣٢')
+        expect(el('#first')).to_have_value('٣٢')
+        expect(el('#last')).to_have_value('٣١')
+        expect(el('#range-summary')).to_have_text('حدّد الآيات')
+        el('#prepare').click()
         expect(el('#status')).to_contain_text('اكتب رقم الآية الأخيرة')
+        expect(el('#last')).to_be_focused()
+        expect(el('#preview')).to_be_hidden()
+        for action in ('#copy-text','#download-text','#print'):
+           expect(el(action)).to_be_disabled()
         assert not [n for n in server.trace if n.endswith('.bin')],server.trace
         print('✓ Project subpath, 114 sūrahs, translation defaults, no eager corpus fetch, no upload/storage/update or outside requests, accessible provenance and invalid range handling',flush=True)
         el('#last').fill('٣٣');el('#select-ibn-qutaybah').check();el('#export-arabic').check()
@@ -149,6 +178,9 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         assert all(x in copied for x in (expected,expected_saheeh,known_lex[2],known['quran'][31],'QuranEnc.com','Tanzil Project'))
         assert 'نسبة النصوص' not in copied and 'Quranpedia' not in copied and 'Open Quran' not in copied
         assert 'CC BY-SA 4.0' in copied
+        if 'makki' in cfg['assets']:
+           assert '\n### '+label_makki+'\n' in copied and '\n### '+pinned+'\n' not in copied
+           expect(el('#preview [data-source=makki]>h4')).to_have_text(label_makki)
         # Scope is explicit even without rich text. An edition's own notes and
         # printed/online folios are metadata for a passage, not part of the quote.
         assert copied.startswith('# ') and copied.count('\n## ترجمات معاني الآيات\n')==1
@@ -182,20 +214,23 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
               assert el('#print-document [data-source='+key+'] .text-block').all_text_contents()==[entry(key,n)[2] for n in (32,33)]
         assert el('#print-document [data-source=hilali-khan] li .translation-body p').first.text_content()==expected
         assert el('#print-document #print-ayahs .verse-body').first.text_content()==known['quran'][31]
+        if 'makki' in cfg['assets']:expect(el('#print-document [data-source=makki]>h3')).to_have_text(label_makki)
         assert el('#print-document [data-source=saheeh] h4.verse-reference').all_text_contents()==['5:32','5:33']
         assert el('#print-document [data-source=saheeh] .translation-note').all_text_contents()==[entry('saheeh',n)[3] for n in (32,33)]
         assert el('#print-document [data-source=ibn-qutaybah] h4 .folio').first.text_content()==known_lex[3]
         with tempfile.TemporaryDirectory(prefix='mawrid-proof-') as temp:
          path=(proof or Path(temp))/'mawrid-print-verification.pdf'
-         if pdf_bridge:
-           (pdf_bridge/'print.request').touch()
-           for _ in range(140):
-             if (pdf_bridge/'print.pdf').is_file():break
-             if (pdf_bridge/'print.error').is_file():raise AssertionError((pdf_bridge/'print.error').read_text())
-             time.sleep(.12)
-           shutil.copyfile(pdf_bridge/'print.pdf',path)
-         else:
-           page.pdf(path=str(path),format='A4',prefer_css_page_size=True,print_background=True,tagged=True)
+         def capture_pdf(target):
+           if pdf_bridge:
+             for old in ('print.pdf','print.error'):(pdf_bridge/old).unlink(missing_ok=True)
+             (pdf_bridge/'print.request').touch()
+             for _ in range(500):
+               if (pdf_bridge/'print.pdf').is_file():break
+               if (pdf_bridge/'print.error').is_file():raise AssertionError((pdf_bridge/'print.error').read_text())
+               time.sleep(.12)
+             shutil.copyfile(pdf_bridge/'print.pdf',target)
+           else:page.pdf(path=str(target),format='A4',prefer_css_page_size=True,print_background=True,tagged=True)
+         capture_pdf(path)
          pdf=PdfReader(path)
          assert 1<=len(pdf.pages)<=40 and pdf.root_object.get('/StructTreeRoot')
          printable=normalize(subprocess.run(['pdftotext','-raw',str(path),'-'],check=True,capture_output=True,text=True).stdout)
@@ -208,6 +243,34 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
          assert 'file:' not in printable and 'Mawrid ·' not in printable
          assert 'Quranpedia' not in printable and 'نسبة النصوص' not in printable
          print(f'✓ Mixed-script 5:32–33 exact source, verse and notes, native clipboard/TXT, mandatory inline credits and actual tagged {len(pdf.pages)}-page Chromium PDF',flush=True)
+         # Check the actual PDF ink envelope, not the CSS checkbox alone.
+         # All the printed text stays inside the A4 sheet, with very little
+         # unused space at its sides in the optional minimum-margin mode.
+         el('#pdf-min-margins').check();el('#print').click()
+         expect(el('html')).to_have_attribute('data-print-called','2')
+         expect(el('#print-document')).to_have_class(re.compile(r'\bminimum-margins\b'))
+         compact=path.with_name('mawrid-minimum-margins.pdf')
+         capture_pdf(compact)
+         compact_pdf=PdfReader(compact)
+         assert compact_pdf.root_object.get('/StructTreeRoot') and 1<=len(compact_pdf.pages)<=len(pdf.pages)
+         def ink_pages(file):
+           doc=ET.fromstring(subprocess.run(['pdftotext','-bbox',str(file),'-'],capture_output=True,check=True).stdout)
+           for paper in doc.findall('.//{*}page'):
+             words=paper.findall('.//{*}word');assert words
+             xmin=min(float(w.get('xMin')) for w in words);ymin=min(float(w.get('yMin')) for w in words)
+             right=float(paper.get('width'))-max(float(w.get('xMax')) for w in words)
+             bottom=float(paper.get('height'))-max(float(w.get('yMax')) for w in words)
+             yield xmin,ymin,right,bottom
+         outer=list(ink_pages(path));inner=list(ink_pages(compact))
+         assert len(inner)==len(compact_pdf.pages) and all(min(box)>=0 for box in inner),inner
+         assert min(x[0] for x in inner)<5 and min(x[2] for x in inner)<5
+         assert min(x[0] for x in outer)>20 and min(x[2] for x in outer)>20
+         compact_text=subprocess.run(['pdftotext','-raw',str(compact),'-'],capture_output=True,check=True,text=True).stdout
+         assert Counter(c for c in page_text if c.isalpha())==Counter(c for c in compact_text if c.isalpha())
+         el('#pdf-min-margins').uncheck();el('#print').click()
+         expect(el('html')).to_have_attribute('data-print-called','3')
+         expect(el('#print-document')).not_to_have_class(re.compile(r'\bminimum-margins\b'))
+         print(f'✓ Minimum-margin tagged PDF: {len(compact_pdf.pages)} A4 pages, same letters; all content stays on the sheet; normal layout can be restored',flush=True)
         for key in ['saheeh','hilali-khan']+[s['id'] for s in cfg['sources'] if s['kind']!='translation' and s['id']!='ibn-qutaybah']:
           if el('#select-'+key).is_checked(): el('#select-'+key).uncheck()
         el('#export-arabic').uncheck()

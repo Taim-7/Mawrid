@@ -164,6 +164,9 @@ def build(payload_html, source, output, policy, supplements):
     template=replace(template,r'<meta http-equiv="Content-Security-Policy"[^>]*>',
       """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">""")
+    template=replace(template, r'<p class="small muted" id="pdf-help">.*?</p>',
+      '''<p class="small muted" id="pdf-help"><label class="pdf-margins"><input type="checkbox" id="pdf-min-margins" title="تبقى مسافة صغيرة لحماية أطراف الحروف"> أقلّ هوامش</label>
+ <span>لحفظ PDF، اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</span></p>''')
     template=template.replace("يعمل دون اتصال","نسخة الويب")
     template=template.replace('id="settings-jump">الإعدادات','id="settings-jump">المصادر والتراخيص')
     template=template.replace('aria-label="تجهيز الملف وإضافة نصوصك"','aria-label="تجهيز الملف"')
