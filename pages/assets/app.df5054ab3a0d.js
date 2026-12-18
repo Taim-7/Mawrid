@@ -3,10 +3,10 @@ const $=id=>document.getElementById(id);
 const cfg=JSON.parse($('config').textContent);
 const sources=new Map(cfg.sources.map(s=>[s.id,s]));
 const surahs=new Map(cfg.surahs.map(s=>[s.number,s]));
-const marked=new Set(cfg.sources.filter(s=>s.initial).map(s=>s.id));
+const marked=new Set(cfg.sources.map(s=>s.id));
 const cache=new Map();
 let current=null, rev=0, pending;
-const sourceActions=['copy-text','download-text','print','download-manifest'];
+const sourceActions=['copy-text','download-text','print'];
 const nb=x=>{const s=document.createElement('bdi');s.className='passage-no';s.dir='ltr';s.textContent=x;return s};
 const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==null&&value!==undefined)e.textContent=value;if(cls)e.className=cls;return e};
 function safeLink(url,title){
@@ -108,11 +108,24 @@ async function fromPack(id,surah,signal){
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
  if(offset!==asset.size||digest!==asset.sha256)throw new Error('لم تُطابق بيانات المصدر النسخة المعتمدة.');
  if(signal.aborted)throw signal.reason;
- const dec=globalThis.SourcePackBrotli?.brotliDecode;
- if(typeof dec!=='function')throw new Error('تعذّر فتح نص المصدر في هذا المتصفح.');
- const rows=onlySurah(new TextDecoder('utf-8',{fatal:true}).decode(dec(new Int8Array(bytes.buffer))),surah);
+ const rows=await decodePack(bytes,surah,signal);
  cache.set(id,{surah,rows});
  return rows;
+}
+function decodePack(bytes,surah,signal){
+ return new Promise((resolve,reject)=>{
+  if(signal.aborted){reject(signal.reason);return;}
+  const worker=new Worker(cfg.decoderWorker);
+  const finish=(fn,value)=>{worker.terminate();signal.removeEventListener('abort',abort);fn(value);};
+  const abort=()=>finish(reject,signal.reason);
+  signal.addEventListener('abort',abort,{once:true});
+  worker.onmessage=({data})=>{
+   if(Array.isArray(data?.rows))finish(resolve,data.rows);
+   else finish(reject,new Error('تعذّر فتح نص المصدر في هذا المتصفح.'));
+  };
+  worker.onerror=()=>finish(reject,new Error('تعذّر فتح نص المصدر في هذا المتصفح.'));
+  worker.postMessage({bytes:bytes.buffer,surah},[bytes.buffer]);
+ });
 }
 async function compose(s,first,last,arabic,keys,signal){
  const q=arabic?await fromPack('quran',s.number,signal):null, rows=[], found=[];
@@ -134,50 +147,30 @@ async function compose(s,first,last,arabic,keys,signal){
   commentaries:found.filter(x=>!isTranslation(x.source))};
 }
 
-function onlySurah(json, surah){
- // All verified payloads are JSON maps from a sūrah number to an array. Locate
- // the requested array without constructing all the other chapters as objects.
- const head=/^\s*\{/u.exec(json);
- if(!head)throw new Error('تعذّرت قراءة فهرس السور.');
- let i=head[0].length;
- for(;;){
-  while(/\s/u.test(json[i]||'')||json[i]===',')i++;
-  if(json[i]==='}')return [];
-  const key=/^"([0-9]{1,3})"\s*:\s*\[/u.exec(json.slice(i,i+24));
-  if(!key)throw new Error('تعذّرت قراءة بيانات السورة.');
-  const start=i+key[0].length-1;
-  let depth=0,string=false;
-  for(i=start;i<json.length;i++){
-   const c=json[i];
-   if(string){
-    if(c.charCodeAt(0)===92)i++;
-    else if(c==='"')string=false;
-   }else if(c==='"')string=true;
-   else if(c==='[')depth++;
-   else if(c===']'&&--depth===0)break;
-  }
-  if(i>=json.length)throw new Error('لم يكتمل نص السورة في المصدر.');
-  if(Number(key[1])===surah)return JSON.parse(json.slice(start,i+1));
-  i++;
- }
-}
 function cleanedFilename(r){
  const name=(r.surah.fileName||r.surah.translit||String(r.surah.number)).normalize('NFKD').replace(/\p{M}/gu,'').replace(/['’ʻʿʾ]/gu,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'');
  return (name||'Surah-'+r.surah.number)+'_'+r.first+(r.first===r.last?'':'-'+r.last);
 }
 function rangeTitle(r){return 'سورة '+r.surah.name+(r.first===r.last?' | الآية '+r.first:' | الآيات من '+r.first+' إلى '+r.last);}
 function sourceMeta(x){return [x.source.edition,x.source.credit,x.source.scope].filter(Boolean).join(' · ');}
-function terms(r){
- const used=r.sources.map(x=>x.source);
- const groups=new Set(used.map(s=>s.creditGroup));
- const notes=[];
- const en=used.filter(x=>x.creditGroup==='quranenc');
- if(en.length)notes.push({name:'QuranEnc.com: '+en.map(s=>s.translator+' — '+s.publisher+', v'+s.version).join('; ')+'.',en:true,url:'https://quranenc.com'});
- if(groups.has('tafsircenter'))notes.push({name:'بيانات مركز تفسير للدراسات القرآنية، CC BY 4.0 · https://tafsir.net؛ اخترنا نطاق الآيات ورتّبنا عرضه دون إعادة صياغة.',url:'https://creativecommons.org/licenses/by/4.0/',uri:true});
- if(groups.has('quranpedia'))notes.push({name:'بيانات الموسوعة القرآنية، ملفات 2026-08-10، في فهرس 2026-12-16 (Quranpedia.net)',url:'https://api.quranpedia.net/dumps/LICENSE.md',uri:true});
- if(groups.has('wikisource'))notes.push({name:'مختارات البخاري: مساهمو ويكي مصدر العربية، مراجعة 21928؛ اقتُصرت المواضع ووُحّدت المسافات. CC BY-SA 4.0',url:'https://creativecommons.org/licenses/by-sa/4.0/',uri:true});
- if(r.arabic)notes.push({name:cfg.quranNotice,en:true});
- return notes;
+function publicationCredit(source){
+ if(source.creditGroup==='quranenc')return {text:`${source.publisher} · QuranEnc.com · v${source.version}`,url:source.url,en:true};
+ if(source.creditGroup==='wikisource')return {text:'ويكي مصدر العربية، مراجعة 21928 · مختارات بتنسيق منقّح · CC BY-SA 4.0',url:source.url,license:source.licenseUrl};
+ if(source.creditGroup==='tafsircenter')return {text:'مركز تفسير للدراسات القرآنية · مختارات · CC BY 4.0',url:'https://tafsir.net',license:'https://creativecommons.org/licenses/by/4.0/'};
+ return null;
+}
+function creditText(source){
+ const credit=publicationCredit(source);
+ if(!credit)return '';
+ return credit.text+(credit.license?' · '+credit.url+' · '+credit.license:'');
+}
+function appendPrintCredit(target,source){
+ const credit=publicationCredit(source);if(!credit)return;
+ const el=node('p',null,'small source-publication');
+ if(credit.en){el.dir='ltr';el.lang='en';}
+ el.append(safeLink(credit.url,credit.text));
+ if(credit.license)el.append(' · ',safeLink(credit.license,'الرخصة'));
+ target.append(el);
 }
 function asTxt(r){
  const s=r.surah.number, lines=[rangeTitle(r)];
@@ -185,6 +178,7 @@ function asTxt(r){
   lines.push('','ترجمات معاني الآيات');
   for(const x of r.translations){
    lines.push('',x.source.translator||x.source.title);
+   const credit=creditText(x.source);if(credit)lines.push(credit);
    for(const p of x.passes){
     lines.push('['+label(s,p.a)+'] '+p.text);
     if(p.notes)lines.push(p.notes);
@@ -192,31 +186,18 @@ function asTxt(r){
   }
  }
  if(r.arabic){
-  lines.push('','نص الآيات');
+  lines.push('','نص الآيات',cfg.quranNotice);
   for(const [v,t] of r.rows)lines.push('['+label(s,v)+'] '+t);
  }
  if(r.commentaries.length)lines.push('','التفسير');
  for(const x of r.commentaries){
   lines.push('',x.source.title);
+  const credit=creditText(x.source);if(credit)lines.push(credit);
   for(const p of x.passes){
    const info=p.locator;
    lines.push('','['+label(s,p.a,p.b)+']'+(info?' '+info:''),p.text);
   }
  }
- const credits=terms(r);if(credits.length)lines.push('','نسبة النصوص',...credits.map(x=>x.name+(x.uri?' · '+x.url:'')));
- return lines.join('\n')+'\n';
-}
-function asManifest(r){
- const lines=[rangeTitle(r),'بيانات المصادر والأذونات'];
- for(const x of r.sources){
-  const s=x.source;
-  lines.push('',s.title,sourceMeta(x));
-  if(s.url)lines.push('المصدر: '+s.url);
-  if(s.licenseUrl)lines.push('حقوق الاستخدام: '+s.licenseUrl);
-  if(s.license)lines.push(s.license);
-  if(s.notice)lines.push(s.notice);
- }
- if(r.arabic)lines.push('','مشروع تنزيل · https://tanzil.net/docs/text_license',cfg.quranNotice);
  return lines.join('\n')+'\n';
 }
 function section(head,level=3){const s=node('section',null,'section');s.append(node('h'+level,head,level===2?'source-name':''));return s;}
@@ -255,6 +236,7 @@ function printTree(target,r,lim=Infinity,print=false){
    const {source,passes}=x;
    const e=section(source.translator||source.title,print?3:4);e.classList.add('translation-source');e.dataset.source=source.id;
    e.firstChild.lang='en';e.firstChild.dir='ltr';
+   if(print)appendPrintCredit(e,source);
    const list=node('ol',null,'verse-grid');list.dir='ltr';list.lang='en';
    for(const p of passes.slice(0,lim)){
     const line=node('li',null,'translation-pass'), v=node('div',null,'translation-body');
@@ -268,6 +250,7 @@ function printTree(target,r,lim=Infinity,print=false){
  }
  if(r.arabic){
   const q=section('نص الآيات',print?2:3), list=node('ol',null,'verse-grid');q.id=print?'print-ayahs':'preview-ayahs';
+  if(print){const n=node('p',cfg.quranNotice,'notes-pre small source-publication');n.dir='ltr';n.lang='en';q.append(n);}
   for(const [v,t] of r.rows.slice(0,lim)){
    const row=node('li');row.append(nb(label(r.surah.number,v)),node('span',t,'verse-body'));list.append(row);
   }
@@ -276,6 +259,7 @@ function printTree(target,r,lim=Infinity,print=false){
  function addSource(group,x){
   const b=section(x.source.title,print?3:4);
   b.dataset.source=x.source.id;
+  if(print)appendPrintCredit(b,x.source);
   for(const p of x.passes.slice(0,lim)){
    const row=node('div',null,'passage');
    row.append(rangeMeta(r,p),node('p',p.text,'text-block'));b.append(row);
@@ -286,15 +270,6 @@ function printTree(target,r,lim=Infinity,print=false){
   const commentary=section('التفسير',print?2:3);commentary.id=print?'print-commentary':'preview-commentary';
   for(const x of r.commentaries)addSource(commentary,x);
   target.append(commentary);
- }
- const credits=terms(r);
- if(credits.length){
-  const box=section('نسبة النصوص',print?2:3);box.classList.add('rights-footer');
-  for(const x of credits){
-   const n=node('p',x.url?null:x.name,'notes-pre');if(x.en){n.dir='ltr';n.lang='en';n.classList.add('en');}
-   if(x.url)n.append(safeLink(x.url,x.name));box.append(n);
-  }
-  target.append(box);
  }
 }
 async function copyCurrent(){
@@ -320,20 +295,13 @@ function paintPermissions(){
   if(s.notice)e.append(node('p',s.notice,'small en notes-pre'));
   e.append(links);known.append(e);
  }
- const held=$('permission-check');
- if(cfg.withheld.length){
-  $('withheld').hidden=false;
-  for(const s of cfg.withheld){
-   const item=node('li',s.title);
-   if(s.url)item.append(' · ',safeLink(s.url,'صفحة المصدر'));
-   held.append(item);
-  }
- }
 }
 for(const s of cfg.surahs){const opt=node('option',s.number+' · '+s.name);opt.value=String(s.number);$('surah').append(opt);}
 $('surah').value='5';
 $('version-label').textContent='Mawrid · '+cfg.releaseVersion;
-$('settings-jump').addEventListener('click',()=>{$('settings').open=true;});
+$('settings-jump').addEventListener('click',e=>{e.preventDefault();$('settings').showModal();});
+$('close-settings').addEventListener('click',()=>$('settings').close());
+$('settings').addEventListener('close',()=>$('settings-jump').focus());
 $('surah').addEventListener('change',()=>setRange(true));
 $('first').addEventListener('input',invalidate);
 $('last').addEventListener('input',invalidate);
@@ -365,7 +333,6 @@ $('form').addEventListener('submit',async e=>{
 });
 $('copy-text').addEventListener('click',copyCurrent);
 $('download-text').addEventListener('click',()=>{if(current)save(asTxt(current),cleanedFilename(current)+'.txt');});
-$('download-manifest').addEventListener('click',()=>{if(current)save(asManifest(current),cleanedFilename(current)+'_Sources.txt');});
 $('print').addEventListener('click',()=>{
  if(!current)return;
  const target=$('print-document');printTree(target,current,Infinity,true);target.classList.add('ready');

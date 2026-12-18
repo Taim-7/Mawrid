@@ -1,0 +1,30 @@
+name: Check Mawrid web workflows
+on:
+  push:
+    paths:
+      - 'pages/**'
+      - 'hosting/hosted-policy.json'
+      - 'tests/hosted_browser.py'
+      - 'tools/verify_hosted.py'
+      - '.github/workflows/mawrid-web-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  web:
+    if: github.repository == 'Taim-7/mawrid'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify the exact Pages publish tree
+        run: python3 tools/verify_hosted.py pages
+      - name: Install the browser test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mawrid-venv"
+          "$RUNNER_TEMP/mawrid-venv/bin/python" -m pip install playwright==1.62.0 pypdf==6.21.4
+          "$RUNNER_TEMP/mawrid-venv/bin/python" -m playwright install --with-deps chromium
+          command -v pdftotext >/dev/null || sudo apt-get install -y poppler-utils
+      - name: Run the real browser workflow at /mawrid/
+        run: '"$RUNNER_TEMP/mawrid-venv/bin/python" tests/hosted_browser.py pages --require-zamanin'
