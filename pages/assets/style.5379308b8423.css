@@ -131,3 +131,7 @@ footer.app-foot{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:w
 
 #range-help{margin-top:.36rem}.clipboard-helper{position:fixed;inset-block-start:0;opacity:0;pointer-events:none}
 #site-notices{padding-block:.4rem}.app-foot a{margin-inline:.4rem}
+
+#settings{max-inline-size:min(42rem,calc(100vw - 2rem));max-block-size:min(85vh,50rem);overflow:auto;color:var(--ink,#192522);background:var(--paper,#fffdf7);border:1px solid var(--line,#cabfa9);border-radius:1rem;padding:clamp(1rem,3vw,2rem)}
+#settings::backdrop{background:#0f241ec0}.license-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.license-header h2{margin:0}.source-publication{margin:0 0 .65rem}.source-publication a{color:inherit}
+@media print{#settings{display:none!important}}

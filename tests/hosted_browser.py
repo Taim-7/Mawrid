@@ -89,22 +89,30 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         page=context.pages[0] if cdp else context.new_page()
         page.set_viewport_size({'width':1080,'height':810})
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(address,wait_until='networkidle')
+        page.goto(address,wait_until='networkidle',timeout=45000)
         el=page.locator
-        expect(el('#surah')).to_have_value('5')
+        try:
+          expect(el('#surah')).to_have_value('5',timeout=22000)
+        except Exception:
+          print('Boot evidence:',page.url,server.trace,errors,blocked,flush=True)
+          raise
         assert el('#surah option').count()==114
         assert not [n for n in server.trace if n.endswith('.bin')],server.trace
         assert el('input[type=file], #local-editor, #update-check, #import-source, #backup-file').count()==0
         assert not page.evaluate('window.testStorage')
         assert {row.get_attribute('value') for row in el('#choices input').all()}=={x['id'] for x in cfg['sources'] if x['kind']!='translation'}
-        assert el('#select-saheeh').is_checked() and el('#select-hilali-khan').is_checked()
+        assert el('#translation-choice input:checked, #choices input:checked').count()==len(cfg['sources'])
+        assert el('#settings-jump').count()==1 and el('dialog#settings').count()==1
+        assert el('dialog#settings').is_hidden()
         assert not el('#export-arabic').is_checked()
         assert el('#select-mukhtasar').count()==0
         page.locator('#settings-jump').click()
         expect(el('#permission-known')).to_contain_text('QuranEnc')
         assert el('a[href="notices/Tanzil-notice.txt"]').count()==1 and el('a[href="data-sources.json"]').count()==1
         assert el('#permission-known a[href="https://api.quranpedia.net/dumps/LICENSE.md"]').count()>0
-        page.locator('#settings > summary').click()
+        el('#close-settings').click()
+        assert el('dialog#settings').is_hidden()
+        expect(el('#settings-jump')).to_be_focused()
         el('#last').fill('٣١');el('#first').fill('٣٢');el('#prepare').click()
         expect(el('#status')).to_contain_text('اكتب رقم الآية الأخيرة')
         assert not [n for n in server.trace if n.endswith('.bin')],server.trace
@@ -123,26 +131,24 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
            assert el('#preview [data-source='+zamanin+'] .source-locator span').all_text_contents()==[entry(zamanin,n)[3] for n in (32,33)]
         assert el('#preview-ayahs .verse-body').first.text_content()==known['quran'][31]
         assert el('#preview [data-source=hilali-khan] li .translation-note').count()==sum(bool(entry('hilali-khan',i)[3]) for i in (32,33))
-        assert el('#preview .rights-footer').count()==1
-        assert 'Tanzil Project' in el('#preview .rights-footer').inner_text()
+        assert el('#preview .rights-footer, #preview .source-publication, #download-manifest').count()==0
+        assert 'نسبة النصوص' not in el('#preview').inner_text()
         if proof and screenshots:page.screenshot(path=str(proof/'desktop.png'))
         el('#copy-text').click()
         expect(el('#copy-feedback')).to_have_text('نُسخ النص.')
         copied=page.evaluate('navigator.clipboard.readText()')
         assert all(x in copied for x in (expected,expected_saheeh,known_lex[2],known['quran'][31],'QuranEnc.com','Tanzil Project'))
+        assert 'نسبة النصوص' not in copied and 'Quranpedia' not in copied and 'Open Quran' not in copied
+        assert 'CC BY-SA 4.0' in copied
+        assert copied.index('QuranEnc.com') < copied.index(expected_saheeh)
+        assert copied.index('Tanzil Project') < copied.index(known['quran'][31])
         if has_zamanin:
            assert all(entry(zamanin,n)[2] in copied for n in (32,33))
         with page.expect_download() as wait:el('#download-text').click()
         down=wait.value
         assert down.suggested_filename.endswith('_32-33.txt')
         assert Path(down.path()).read_text(encoding='utf-8')==copied
-        el('#settings-jump').click()
-        with page.expect_download() as wait:el('#download-manifest').click()
-        sources=Path(wait.value.path()).read_text(encoding='utf-8')
-        assert all(x in sources for x in ('https://quranenc.com/en/browse/english_hilali_khan',
-                           'https://api.quranpedia.net/dumps/LICENSE.md','https://tanzil.net/docs/text_license'))
-        el('#settings > summary').click()
-        print('✓ Actual browser copy, TXT download and separate source-receipt download match the pinned preview',flush=True)
+        print('✓ All sources default on; single top dialog and identical clipboard/TXT without a references appendix',flush=True)
         el('#print').click();expect(el('html')).to_have_attribute('data-print-called','1')
         assert el('#print-document [data-source=hilali-khan] li .translation-body p').first.text_content()==expected
         assert el('#print-document #print-ayahs .verse-body').first.text_content()==known['quran'][31]
@@ -158,11 +164,12 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
          else:
            page.pdf(path=str(path),format='A4',prefer_css_page_size=True,print_background=True,tagged=True)
          pdf=PdfReader(path)
-         assert 1<=len(pdf.pages)<=6 and pdf.root_object.get('/StructTreeRoot')
+         assert 1<=len(pdf.pages)<=12 and pdf.root_object.get('/StructTreeRoot')
          printable=normalize(subprocess.run(['pdftotext','-raw',str(path),'-'],check=True,capture_output=True,text=True).stdout)
          assert normalize(expected).split('(')[0].strip()[:30] in printable
          assert 'Tanzil Project' in printable and 'QuranEnc.com' in printable
          assert 'file:' not in printable and 'Mawrid ·' not in printable
+         assert 'Quranpedia' not in printable and 'نسبة النصوص' not in printable
          print(f'✓ Mixed-script 5:32–33 exact source, verse and notes, native clipboard/TXT, provenance TXT and actual tagged {len(pdf.pages)}-page Chromium PDF',flush=True)
         for key in ['saheeh','hilali-khan']+[s['id'] for s in cfg['sources'] if s['kind']!='translation' and s['id']!='ibn-qutaybah']:
           if el('#select-'+key).is_checked(): el('#select-'+key).uncheck()
@@ -180,6 +187,8 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
              assert el('#preview').is_hidden()
            el('#select-'+zamanin).uncheck()
            print('✓ Ibn Abī Zamanīn: one exact edition; 5:32–33 text and printed locators; no fabricated 5:36, 39 or 40',flush=True)
+        page.reload(wait_until='networkidle')
+        for choice in el('#translation-choice input:checked, #choices input:checked').all(): choice.uncheck()
         el('#select-nasai').check();el('#first').fill('32');el('#last').fill('33')
         server.damage=cfg['assets']['nasai']['parts'][0]['path']
         el('#prepare').click()

@@ -9,7 +9,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent.parent
 SAFE=re.compile(r"(?:index\.html|BUILD-MANIFEST\.json|data-sources\.json|source-notes\.md|"
                 r"notices/(?:Brotli-decoder-LICENSE|Noto-font-notice|Tanzil-notice)\.txt|"
-                r"assets/(?:(?:app|decoder)\.[0-9a-f]{12}\.js|style\.[0-9a-f]{12}\.css|"
+                r"assets/(?:(?:app|decoder|decode-worker)\.[0-9a-f]{12}\.js|style\.[0-9a-f]{12}\.css|"
                 r"arabic-font-[12]\.[0-9a-f]{12}\.ttf|data-[a-z0-9-]+\.[0-9a-f]{12}\.[0-9]{3}\.bin))")
 def require(ok, what):
     if not ok:
@@ -36,6 +36,13 @@ def verify(root,policy):
     match=re.findall(r'<script type="application/json" id="config">([^<]+)</script>',index)
     require(len(match)==1,"no unique served catalogue")
     cfg=json.loads(match[0])
+    worker=cfg.get("decoderWorker")
+    require(worker in actual and bool(re.fullmatch(r"assets/decode-worker\.[0-9a-f]{12}\.js",worker)),
+            "no verified decoder worker")
+    require("worker-src 'self'" in index,"missing same-origin worker restriction")
+    worker_code=actual[worker].read_text()
+    imports=re.findall(r"importScripts\('\./(decoder\.[0-9a-f]{12}\.js)'\);",worker_code)
+    require(len(imports)==1 and "assets/"+imports[0] in actual,"bad pinned worker decoder import")
     declared=policy["payloads"]
     listed=json.loads(actual["data-sources.json"].read_bytes())
     require(listed["payloads"]==declared and listed.get("review",[])==policy.get("releaseNotes",[]),"missing provenance for public bytes")

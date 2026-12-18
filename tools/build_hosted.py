@@ -141,8 +141,12 @@ def build(payload_html, source, output, policy, supplements):
     if font_count != 2:
         raise ValueError("Unexpected font count in approved template.")
     css += "\n#range-help{margin-top:.36rem}.clipboard-helper{position:fixed;inset-block-start:0;opacity:0;pointer-events:none}\n#site-notices{padding-block:.4rem}.app-foot a{margin-inline:.4rem}\n"
+    css += '\n#settings{max-inline-size:min(42rem,calc(100vw - 2rem));max-block-size:min(85vh,50rem);overflow:auto;color:var(--ink,#192522);background:var(--paper,#fffdf7);border:1px solid var(--line,#cabfa9);border-radius:1rem;padding:clamp(1rem,3vw,2rem)}\n#settings::backdrop{background:#0f241ec0}.license-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.license-header h2{margin:0}.source-publication{margin:0 0 .65rem}.source-publication a{color:inherit}\n@media print{#settings{display:none!important}}\n'
     style_path=immutable("style","css",css.encode())
     decoder_path=immutable("decoder","js",source["src/brotli-decoder.min.js"])
+    worker=(ROOT/"src/hosted-decode-worker.js").read_bytes()
+    assert worker.count(b"__MAWRID_DECODER__")==1
+    worker_path=immutable("decode-worker","js",worker.replace(b"__MAWRID_DECODER__",decoder_path.split("/")[-1].encode()))
     app_path=immutable("app","js",(ROOT/"src/hosted-app.js").read_bytes())
 
     # Construct only the served catalogue: legacy, user-defined, and withheld
@@ -153,11 +157,11 @@ def build(payload_html, source, output, policy, supplements):
         raise ValueError("Public source choice lacks matching reviewed metadata")
     held = [{"title":raw_catalog[n]["title"],"url":raw_catalog[n].get("url","")} for n in policy["withheld"]]
     view={"surahs":cfg["surahs"],"sources":displayed,"releaseVersion":cfg["releaseVersion"],
-          "quranNotice":cfg["quranNotice"],"assets":assets,"withheld":held}
+          "quranNotice":cfg["quranNotice"],"assets":assets,"withheld":held,"decoderWorker":worker_path}
     config=json.dumps(view,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
     template=replace(template,r"<style>.*?</style>",f'<link rel="stylesheet" href="{style_path}">')
     template=replace(template,r'<meta http-equiv="Content-Security-Policy"[^>]*>',
-      """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+      """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">""")
     template=template.replace("يعمل دون اتصال","نسخة الويب")
     template=template.replace('id="settings-jump">الإعدادات','id="settings-jump">المصادر والتراخيص')
@@ -165,24 +169,19 @@ def build(payload_html, source, output, policy, supplements):
     template=replace(template,r'<p id="update-banner".*?</p>',"")
     template=replace(template,r'<section id="local-attachments".*?</aside>',"</aside>")
     template=replace(template,r'<div class="secondary">.*?<footer class="app-foot',
-      """<div class="secondary">
-<section class="panel" aria-label="المصادر والتراخيص">
- <details id="settings"><summary>المصادر والتراخيص</summary>
-  <button id="download-manifest" type="button" disabled>حفظ بيانات مصادر المعاينة</button>
-  <p class="muted small">تُحمّل المصادر المختارة من هذا الموقع. لا يحتاج مورد إلى ملفات من جهازك أو حساب.</p>
-  <p id="site-notices" class="small">إشعارات: <a href="notices/Tanzil-notice.txt">مشروع تنزيل</a> · <a href="notices/Noto-font-notice.txt">الخطوط</a> · <a href="notices/Brotli-decoder-LICENSE.txt">قارئ البيانات</a> · <a href="data-sources.json">بيانات النسخ والترخيص</a></p>
-  <p class="small"><a href="source-notes.md">ملاحظات مراجعة المصادر</a></p>
-  <div id="permission-known"></div>
-  <details id="withheld" hidden><summary>مصادر غير متاحة في نسخة الويب</summary><ul id="permission-check"></ul></details>
- </details>
-</section>
-</div>
+      """<dialog id="settings" aria-labelledby="license-title">
+ <div class="license-header"><h2 id="license-title">المصادر والتراخيص</h2>
+ <button id="close-settings" type="button" autofocus>إغلاق</button></div>
+ <p id="site-notices" class="small"><a href="notices/Tanzil-notice.txt">نصّ الآيات</a> · <a href="notices/Noto-font-notice.txt">الخطوط</a> · <a href="notices/Brotli-decoder-LICENSE.txt">قارئ البيانات</a></p>
+ <p class="small"><a href="source-notes.md">تفاصيل النسخ ومراجعتها</a> · <a href="data-sources.json">بيانات النسخ</a></p>
+ <div id="permission-known"></div>
+</dialog>
 <footer class="app-foot""")
     template=template.replace("النصوص المحلية تبقى على جهازك.","نسخ النص والحفظ يتمّان في متصفحك.")
     template=re.sub(r' style="[^"]*"', "", template)
     template=replace(template,r'<!-- ATLAS_CFG -->.*?<!-- ATLAS_LOCAL_UI -->',
        '<script type="application/json" id="config">'+config+'</script>\n'+
-       f'<script src="{decoder_path}" defer></script>\n<script src="{app_path}" defer></script>')
+       f'<script src="{app_path}" defer></script>')
     template=template.replace("<main class=\"wrap app\">","<main class=\"wrap app\">\n<noscript><p>فعّل JavaScript لعرض الآيات واختيار المصادر.</p></noscript>")
     files["index.html"]=template.encode("utf-8")
     for name in NOTICE_NAMES:
