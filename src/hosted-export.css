@@ -1,0 +1,32 @@
+/* The source, the verse range, and the quoted text have different jobs.
+   These styles affect the compiled document, not the author's source text. */
+.verse-reference{font:inherit;margin:0;line-height:1.4}
+.source-locator{display:flex;gap:.65em;align-items:baseline;flex-wrap:wrap;margin:0 0 .2em}
+.source-locator .folio{font-size:.86em;font-weight:400;color:#526159}
+.translator-notes{margin:.65em 0 .3em;padding-inline-start:.85em;border-inline-start:2px solid #c0cbc3}
+.translator-notes-title{font:600 .78rem/1.4 "Segoe UI",Arial,sans-serif;color:#40584c}
+.translator-notes .translation-note{color:#344039;margin:.22em 0 0}
+@media print{
+ #print-document{font-size:11.5pt;color:#17251d}
+ #print-document>h1{font-size:23pt;line-height:1.45;border-bottom:1.3pt solid #2c5544;margin:0 0 4mm;padding:0 0 2mm}
+ #print-document>section>h2{font-size:16pt;line-height:1.5;margin:3mm 0 2mm;color:#214c39}
+ #print-document [data-source]{margin:2.6mm 0 4.2mm;padding:0}
+ #print-document [data-source]>h3{font-size:13pt;line-height:1.4;margin:0 0 1mm;padding-inline-start:2.6mm;border-inline-start:2pt solid #456756}
+ #print-document .source-publication{font-size:8pt;line-height:1.35;margin:1mm 0 2.5mm;color:#3f4f45;overflow-wrap:anywhere}
+ #print-document .source-publication a{text-decoration:none}
+ #print-document .translation-source{direction:ltr;text-align:left}
+ #print-document .verse-grid{margin:0}
+ #print-document .verse-grid li{display:block;padding:1.7mm 0 1.1mm;break-inside:auto;border:0}
+ #print-document .verse-reference,#print-document .source-locator{font-size:9.5pt;font-weight:600;line-height:1.5;margin:0 0 .75mm;break-after:avoid}
+ #print-document .passage-no{font:600 9pt/1.4 Arial,sans-serif;color:#315748}
+ #print-document .translation-body{font-family:Georgia,"Liberation Serif","Tafsir Arabic",serif;font-size:11pt;line-height:1.42}
+ #print-document .translation-body>p,#print-document .verse-body{margin:0;orphans:3;widows:3}
+ #print-document .translator-notes{margin:2mm 0 1mm;padding-inline-start:3mm;border-inline-start:.75pt solid #a8b8ad}
+ #print-document .translator-notes-title{font-size:8.5pt;break-after:avoid}
+ #print-document .translation-note{font-size:9.25pt;line-height:1.4;orphans:2;widows:2}
+ #print-document .passage{border:0;padding:0;margin:2mm 0 3.3mm}
+ #print-document .folio{font-size:9pt;color:#415247}
+ #print-document .text-block{margin:0;line-height:1.72;orphans:3;widows:3}
+ #print-document .source-publication,#print-document [data-source]>h3{break-after:avoid}
+ #print-document #print-ayahs li{display:flex;gap:2.5mm;align-items:baseline}
+}

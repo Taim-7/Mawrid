@@ -172,40 +172,49 @@ function appendPrintCredit(target,source){
  if(credit.license)el.append(' · ',safeLink(credit.license,'الرخصة'));
  target.append(el);
 }
+// TXT and the clipboard share a document, not a transcription of the interface.
+// Each source owns its entries. In particular a range from the edition must not
+// be split or relabelled as though there were a separate comment for each verse.
+const noteHeading='Translation notes';
+function reference(r,p){return label(r.surah.number,p.a,p.b);}
 function asTxt(r){
- const s=r.surah.number, lines=[rangeTitle(r)];
+ const lines=['# '+rangeTitle(r)];
+ const heading=(level,title)=>lines.push('','#'.repeat(level)+' '+title);
+ const verse=(ref,level=4)=>heading(level,'['+ref+']');
+ const book=(source,title)=>{
+  heading(3,title);const credit=creditText(source);if(credit)lines.push(credit);
+ };
  if(r.translations.length){
-  lines.push('','ترجمات معاني الآيات');
-  for(const x of r.translations){
-   lines.push('',x.source.translator||x.source.title);
-   const credit=creditText(x.source);if(credit)lines.push(credit);
-   for(const p of x.passes){
-    lines.push('['+label(s,p.a)+'] '+p.text);
-    if(p.notes)lines.push(p.notes);
+  heading(2,'ترجمات معاني الآيات');
+  for(const {source,passes} of r.translations){
+   book(source,source.translator||source.title);
+   for(const p of passes){
+    verse(reference(r,p));lines.push(p.text);
+    if(p.notes)lines.push('',noteHeading+':',p.notes);
    }
   }
  }
  if(r.arabic){
-  lines.push('','نص الآيات',cfg.quranNotice);
-  for(const [v,t] of r.rows)lines.push('['+label(s,v)+'] '+t);
+  heading(2,'نص الآيات');lines.push(cfg.quranNotice);
+  for(const [v,t] of r.rows){verse(label(r.surah.number,v),3);lines.push(t);}
  }
- if(r.commentaries.length)lines.push('','التفسير');
- for(const x of r.commentaries){
-  lines.push('',x.source.title);
-  const credit=creditText(x.source);if(credit)lines.push(credit);
-  for(const p of x.passes){
-   const info=p.locator;
-   lines.push('','['+label(s,p.a,p.b)+']'+(info?' '+info:''),p.text);
+ if(r.commentaries.length)heading(2,'التفسير');
+ for(const {source,passes} of r.commentaries){
+  book(source,source.title);
+  for(const p of passes){
+   verse(reference(r,p));
+   if(p.locator)lines.push('الموضع: '+p.locator);
+   lines.push('',p.text);
   }
  }
  return lines.join('\n')+'\n';
 }
 function section(head,level=3){const s=node('section',null,'section');s.append(node('h'+level,head,level===2?'source-name':''));return s;}
-function rangeMeta(r,p){
- const h=node('p',null,'source-locator');
- h.append(nb(label(r.surah.number,p.a,p.b)));
+function rangeMeta(r,p,level){
+ const h=node('h'+level,null,'source-locator');
+ h.append(nb(reference(r,p)));
  const detail=p.locator;
- if(detail)h.append(node('span',detail));
+ if(detail){const locator=node('span',detail,'folio');locator.lang='ar';h.append(locator);}
  return h;
 }
 function printTree(target,r,lim=Infinity,print=false){
@@ -241,8 +250,13 @@ function printTree(target,r,lim=Infinity,print=false){
    for(const p of passes.slice(0,lim)){
     const line=node('li',null,'translation-pass'), v=node('div',null,'translation-body');
     v.append(node('p',p.text));
-    if(p.notes)v.append(node('p',p.notes,'small muted translation-note'));
-    line.append(nb(label(r.surah.number,p.a)),v);list.append(line);
+    if(p.notes){
+     const n=node('div',null,'translator-notes');
+     n.append(node('div',noteHeading,'translator-notes-title'),node('p',p.notes,'small muted translation-note'));
+     v.append(n);
+    }
+    const ref=node(print?'h4':'h5',null,'verse-reference');ref.append(nb(reference(r,p)));
+    line.append(ref,v);list.append(line);
    }
    e.append(list);group.append(e);
   }
@@ -252,7 +266,8 @@ function printTree(target,r,lim=Infinity,print=false){
   const q=section('نص الآيات',print?2:3), list=node('ol',null,'verse-grid');q.id=print?'print-ayahs':'preview-ayahs';
   if(print){const n=node('p',cfg.quranNotice,'notes-pre small source-publication');n.dir='ltr';n.lang='en';q.append(n);}
   for(const [v,t] of r.rows.slice(0,lim)){
-   const row=node('li');row.append(nb(label(r.surah.number,v)),node('span',t,'verse-body'));list.append(row);
+   const row=node('li'), h=node(print?'h3':'h4',null,'verse-reference');h.append(nb(label(r.surah.number,v)));
+   row.append(h,node('span',t,'verse-body'));list.append(row);
   }
   q.append(list);target.append(q);
  }
@@ -262,7 +277,7 @@ function printTree(target,r,lim=Infinity,print=false){
   if(print)appendPrintCredit(b,x.source);
   for(const p of x.passes.slice(0,lim)){
    const row=node('div',null,'passage');
-   row.append(rangeMeta(r,p),node('p',p.text,'text-block'));b.append(row);
+   row.append(rangeMeta(r,p,print?4:5),node('p',p.text,'text-block'));b.append(row);
   }
   group.append(b);
  }
