@@ -16,6 +16,32 @@ def require(ok, what):
         raise SystemExit(f"Refusing to publish: {what}")
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+# The only permitted dynamic file control is the reviewed, memory-only picker.
+# Pin its exact block independently; changes require privacy review and new CI.
+PORTABLE_PICKER_SHA256 = '470e4b1dcf1053629936e92d4e565d701031669df2528aa208446ead7dc58ba5'
+
+def verify_private_picker(index,script):
+    require(not re.search(r'<input[^>]+type=["\']?file\b',index,re.I),
+            "no static file fields may be published")
+    require("form-action 'none'" in index, "form submission not blocked by CSP")
+    require(not re.search(r"\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|FormData|showOpenFilePicker|requestSubmit)\b",script),
+            "unexpected outbound or unscoped local-file API")
+    # Public data is loaded by one checked, same-origin static GET only.
+    require(re.findall(r'\bfetch\s*\(([^\n]*)\)',script)==[
+        "url,{signal,mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'}"],
+        "unexpected network use by reader")
+    if 'tafsir-local-files' in script:
+        picker=re.findall(r'(const portableLocal=new Map\(\);\n.*?)(?=\nconst surahs=new Map)',script,re.S)
+        require(len(picker)==1 and sha(picker[0].encode())==PORTABLE_PICKER_SHA256,
+                "local picker block differs from its independent privacy review")
+        require(script.count(".type='file'")==1 and "'form').before(area)" in picker[0],
+                "more than one file input or a file input inside the range form")
+        require("pick.multiple=true" in picker[0] and "pick.accept='.json,.json.gz,application/json,application/gzip'" in picker[0] and
+                "pick.autocomplete='off'" in picker[0] and not re.search(r"\bpick\.(?:name|form)\b",picker[0]),
+                "unexpected private picker attributes")
+    else:
+        require(not re.search(r"\.type\s*=\s*['\"]file['\"]",script),"unscoped dynamic file picker")
+
 def verify(root,policy):
     require(root.is_dir() and not root.is_symlink(),"missing or redirected static directory")
     items=list(root.rglob("*"))
@@ -31,7 +57,7 @@ def verify(root,policy):
         if n.startswith("assets/") and not n.endswith(".bin"):
             require(sha(b).startswith(n.split(".")[-2]),f"immutable filename disagrees: {n}")
     index=actual["index.html"].read_text(encoding="utf-8")
-    require(not re.search(r'<input[^>]+type=["\']file|/releases/latest|id="(?:local-editor|import-source|update-check|backup-file)"',index,re.I),"private/old release UI")
+    require(not re.search(r'/releases/latest|id="(?:local-editor|import-source|update-check|backup-file)"',index,re.I),"private/old release UI")
     require('connect-src \'self\'' in index and "script-src 'self'" in index,"missing same-origin policy")
     match=re.findall(r'<script type="application/json" id="config">([^<]+)</script>',index)
     require(len(match)==1,"no unique served catalogue")
@@ -67,6 +93,7 @@ def verify(root,policy):
         require(f"notices/{name}.txt" in actual and f"notices/{name}.txt" in index,f"missing attribution: {name}")
     script=next(actual[n] for n in actual if re.fullmatch(r"assets/app\.[0-9a-f]{12}\.js",n)).read_text()
     require(not re.search(r"\b(localStorage|sessionStorage|indexedDB|AtlasStore|serviceWorker|FileReader)\b|api\.github\.com",script),"unexpected private storage, file import or release checking in hosted code")
+    verify_private_picker(index,script)
     total=sum(f.stat().st_size for f in actual.values())
     print(f"Verified {len(actual)} static files ({total:,} bytes), {len(declared)} reviewed payloads, {len(served_parts)} safe shards.")
 if __name__=="__main__":
