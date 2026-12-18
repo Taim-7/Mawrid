@@ -156,7 +156,9 @@ function cleanedFilename(r){
 function rangeTitle(r){return 'سورة '+r.surah.name+(r.first===r.last?' | الآية '+r.first:' | الآيات من '+r.first+' إلى '+r.last);}
 function sourceMeta(x){return [x.source.edition,x.source.credit,x.source.scope].filter(Boolean).join(' · ');}
 function publicationCredit(source){
- if(source.creditGroup==='quranenc')return {text:`${source.publisher} · QuranEnc.com · v${source.version}`,url:source.url,en:true};
+ // QuranEnc requires naming the publisher, source and version. Unlike the
+ // Creative Commons witnesses below, it does not require an export hyperlink.
+ if(source.creditGroup==='quranenc')return {text:`${source.publisher} · QuranEnc.com · v${source.version}`,en:true};
  if(source.creditGroup==='wikisource')return {text:'ويكي مصدر العربية، مراجعة 21928 · مختارات بتنسيق منقّح · CC BY-SA 4.0',url:source.url,license:source.licenseUrl};
  if(source.creditGroup==='tafsircenter')return {text:'مركز تفسير للدراسات القرآنية · مختارات · CC BY 4.0',url:'https://tafsir.net',license:'https://creativecommons.org/licenses/by/4.0/'};
  return null;
@@ -170,7 +172,7 @@ function appendPrintCredit(target,source){
  const credit=publicationCredit(source);if(!credit)return;
  const el=node('p',null,'small source-publication');
  if(credit.en){el.dir='ltr';el.lang='en';}
- el.append(safeLink(credit.url,credit.text));
+ el.append(credit.url?safeLink(credit.url,credit.text):credit.text);
  if(credit.license)el.append(' · ',safeLink(credit.license,'الرخصة'));
  target.append(el);
 }
@@ -357,7 +359,7 @@ $('copy-text').addEventListener('click',copyCurrent);
 $('download-text').addEventListener('click',()=>{if(current)save(asTxt(current),cleanedFilename(current)+'.txt');});
 $('print').addEventListener('click',()=>{
  if(!current)return;
- const target=$('print-document');printTree(target,current,Infinity,true);target.classList.toggle('minimum-margins',$('pdf-min-margins').checked);target.classList.add('ready');
+ const target=$('print-document');printTree(target,current,Infinity,true);target.classList.add('ready');
  const prior=document.title;document.title=cleanedFilename(current);
  window.addEventListener('afterprint',()=>{document.title=prior;},{once:true});
  requestAnimationFrame(()=>window.print());
