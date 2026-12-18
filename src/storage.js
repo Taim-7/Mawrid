@@ -24,6 +24,6 @@ const AtlasStore = (() => {
   return {
     get: key => run('readonly', s => s.get(key)),
     set: (key, value) => run('readwrite', s => s.put(value, key)),
-    restore: ({prefs, packages}) => run('readwrite', s => { s.put(prefs, 'preferences'); s.put(packages, 'packages'); }),
+    restore: ({prefs, packages, additions}) => run('readwrite', s => { s.put(prefs, 'preferences'); s.put(packages, 'packages'); s.put(additions, 'additions'); }),
   };
 })();

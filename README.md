@@ -6,9 +6,15 @@ Collect Qur’an verses, English translations, and passages from Arabic tafsir f
 
 Extract the release ZIP and open **Tafsir Atlas.html**. Choose the sūrah, first and last āyah, and sources. Select **جهّز الملف**, then **تنزيل TXT** or **حفظ PDF**.
 
-The export groups **English translations of the verses** before Arabic tafsir. Saheeh International is included in the offline release. The Abdel Haleem slot identifies the Oxford edition; supply an authorised local copy for the text. The third slot can hold another named translation. A link or a gap is not a claim that text is included.
+The export groups **English translations of the verses** before Arabic tafsir. Saheeh International is included in the offline release. The Abdel Haleem slot identifies the Oxford edition; supply an authorised local copy for the text. Those are the only two translation choices. A link or a gap is not a claim that text is included.
 
-Under **فتح ملفات محلية**, choose the source and download the sample format. Tafsir accepts āyah-range JSON; a translation can use verse-numbered JSON or UTF‑8 lines with sūrah:āyah, a TAB, then the text (or sūrah|āyah|text). Include the edition. Imports stay on your browser when it permits local storage. To move folders or computers, save and restore a backup under **الإعدادات والتحديثات**. Backups contain any imported text; do not share them without permission. The older Source Pack v1.1 only kept imports for the open session, so re-open your original files once when moving from v1.1.
+Under **فتح ملفات محلية**, choose the source and download the sample format. Tafsir accepts āyah-range JSON; a translation can use verse-numbered JSON or UTF‑8 lines with sūrah:āyah, a TAB, then the text (or sūrah|āyah|text). Include the edition. Imports stay on your browser when it permits local storage. To move folders or computers, save and restore a backup under **الإعدادات والتحديثات**. Backups contain any imported text; do not share them without permission. The older Source Pack v1.1 only kept imports for the open session, so re-open your original files once when moving from v1.1. A v1.2 third-slot file survives in the backup, but is hidden from the translation choices and excluded from exports.
+
+## Add text or a recording transcript
+
+Under **إضافات الحزمة**, choose **أضف نصّ تفسير** and paste the passage. The current āyahs are already selected; you can change the range and optionally add the author and source. You can preview, edit, exclude, or remove it. Different names let you keep separate projects for the same āyahs. Text appears unchanged when its range overlaps the current selection in that project; it is identified as a locally added passage rather than verified text from a published edition.
+
+Choose **أضف تفريغ تسجيل** to paste a transcript or open SRT, VTT, or TXT from your device. Video text appears separately from written tafsir. Mark automatic captions as automatic; the timestamps link to the optional YouTube video, but are not assumed to match the start of any particular āyah. See [getting captions and offline transcription](docs/recordings.md). Atlas does not download videos or send recordings to a transcription service.
 
 ## Updates
 

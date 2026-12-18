@@ -15,7 +15,7 @@ LOCK=json.loads((SRC/'data-lock.json').read_text()) if (SRC/'data-lock.json').ex
 RE_DATA=re.compile(r'<script type="text/plain" id="data-([a-z0-9-]+)">([A-Za-z0-9+/=]+)</script>')
 SAFE_SCRIPT='</script'
 OLD_HTML='Tafsir Source Pack.html'
-NAMES=['config','data','decoder','store','translators','updates','app']
+NAMES=['config','data','decoder','store','translators','updates','local','app','local_ui']
 def script(body):
     if SAFE_SCRIPT in body.lower(): raise ValueError('Unsafe inline-script boundary.')
     return '<script>\n'+body+'\n</script>'
@@ -60,7 +60,8 @@ def build(data, out, testing=False):
         'data':'\n'.join(f'<script type="text/plain" id="data-{k}">{p}</script>' for k,p in data.items()),
         'decoder':script((SRC/'brotli-decoder.min.js').read_text()),
         'store':script((SRC/'storage.js').read_text()), 'translators':script((SRC/'translators.js').read_text()),
-        'updates':script((SRC/'updates.js').read_text()), 'app':script((SRC/'app.js').read_text())
+        'updates':script((SRC/'updates.js').read_text()), 'local':script((SRC/'local-additions.js').read_text()),
+        'app':script((SRC/'app.js').read_text()), 'local_ui':script((SRC/'local-ui.js').read_text())
     }
     for kind in NAMES:
         marker='<!-- ATLAS_'+('CFG' if kind=='config' else kind.upper())+' -->'

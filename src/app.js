@@ -4,8 +4,8 @@ const cfg=JSON.parse($('config').textContent);
 const map=new Map(cfg.sources.map(s=>[s.id,s]));
 const surahs=new Map(cfg.surahs.map(s=>[s.number,s]));
 const imported=new Map(), cache=new Map(), marked=new Set();
-const APP_VERSION=cfg.releaseVersion, BACKUP_FORMAT='tafsir-atlas-backup/1', PREF_KEY='tafsir-atlas/preferences/1';
-let current=null, rev=0, busy=false, loadingImport=false, ready=false, checkingUpdate=false, storageAvailable=true;
+const APP_VERSION=cfg.releaseVersion, BACKUP_FORMAT='tafsir-atlas-backup/2', PREF_KEY='tafsir-atlas/preferences/1';
+let current=null, rev=0, busy=false, loadingImport=false, ready=false, checkingUpdate=false, storageAvailable=true, additions=[];
 const nb=x=>{const s=document.createElement('bdi');s.className='passage-no';s.dir='ltr';s.textContent=x;return s};
 const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==null&&value!==undefined)e.textContent=value;if(cls)e.className=cls;return e};
 function safeLink(url,title){
@@ -40,7 +40,7 @@ function save(contents,name,mime){
 function digits(v){return String(v).trim().replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)).replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776))}
 function number(v){const x=digits(v);return /^[0-9]{1,3}$/.test(x)?Number(x):null}
 function displayTitle(s){const group=imported.get(s.id);return s.custom&&group?.length?group[0].title:s.title;}
-function selected(s){return !s.placeholder&&(s.kind==='translation'||!!s.reference||!!$('data-'+s.id)||imported.has(s.id))}
+function selected(s){return !s.placeholder&&!s.legacy&&(s.kind==='translation'||!!s.reference||!!$('data-'+s.id)||imported.has(s.id))}
 function makeChoice(s,parent){
  const label=node('label',null,'choice'), box=node('input');box.type='checkbox';box.value=s.id;box.checked=marked.has(s.id);box.id='select-'+s.id;
  box.disabled=!!s.placeholder;
@@ -53,6 +53,7 @@ function paintSources(){
  choices.replaceChildren();tr.replaceChildren();rf.replaceChildren();inv.replaceChildren();
  const old=importMenu.value;importMenu.replaceChildren();
  for(const s of cfg.sources){
+   if(s.legacy)continue;
    if(s.kind==='translation')makeChoice(s,tr);
    else if(selected(s)){
       if(s.reference&&!rf.hasChildNodes())rf.append(node('p','فهارس وروابط المصادر','translation-label'));
@@ -64,7 +65,7 @@ function paintSources(){
    }
    if(!s.placeholder){const opt=node('option',s.title);opt.value=s.id;importMenu.append(opt);}
  }
- if(map.has(old)&&!map.get(old).placeholder)importMenu.value=old;
+ if(map.has(old)&&!map.get(old).placeholder&&!map.get(old).legacy)importMenu.value=old;
  $('other').classList.toggle('hidden',!inv.children.length);
  paintImportChoice();
 }
@@ -134,8 +135,35 @@ async function addFiles(){
  }catch(e){displayStatus(e.message||'لم يمكن تحميل الملف.',true,out);}
  finally{loadingImport=false;$('import-now').disabled=false;}
 }
-async function fromPack(id){
- if(cache.has(id))return cache.get(id);
+function onlySurah(json, surah){
+ // All verified payloads are JSON maps from a sūrah number to an array. Locate
+ // the requested array without constructing all the other chapters as objects.
+ const head=/^\s*\{/u.exec(json);
+ if(!head)throw new Error('تعذّرت قراءة فهرس السور.');
+ let i=head[0].length;
+ for(;;){
+  while(/\s/u.test(json[i]||'')||json[i]===',')i++;
+  if(json[i]==='}')return [];
+  const key=/^"([0-9]{1,3})"\s*:\s*\[/u.exec(json.slice(i,i+24));
+  if(!key)throw new Error('تعذّرت قراءة بيانات السورة.');
+  const start=i+key[0].length-1;
+  let depth=0,string=false;
+  for(i=start;i<json.length;i++){
+   const c=json[i];
+   if(string){
+    if(c.charCodeAt(0)===92)i++;
+    else if(c==='"')string=false;
+   }else if(c==='"')string=true;
+   else if(c==='[')depth++;
+   else if(c===']'&&--depth===0)break;
+  }
+  if(i>=json.length)throw new Error('لم يكتمل نص السورة في المصدر.');
+  if(Number(key[1])===surah)return JSON.parse(json.slice(start,i+1));
+  i++;
+ }
+}
+async function fromPack(id,surah){
+ const hit=cache.get(id);if(hit?.surah===surah)return hit.rows;
  const el=$('data-'+id);
  if(!el)throw new Error('البيانات غير متاحة لهذا المصدر.');
  if(typeof TextDecoder!=='function')throw new Error('افتح الملف بإصدار حديث من Edge أو Chrome أو Firefox.');
@@ -144,8 +172,8 @@ async function fromPack(id){
  const dec=globalThis.SourcePackBrotli?.brotliDecode;
  if(typeof dec!=='function')throw new Error('لم يعمل قارئ البيانات المحلي.');
  const bytes=dec(new Int8Array(compressed.buffer,compressed.byteOffset,compressed.byteLength));
- const decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
- const data=JSON.parse(decoded);cache.set(id,data);return data;
+ const rows=onlySurah(new TextDecoder('utf-8',{fatal:true}).decode(bytes),surah);cache.set(id,{surah,rows});
+ return rows;
 }
 function setRange(change=false){
  const s=surahs.get(Number($('surah').value));
@@ -160,16 +188,15 @@ function gaps(arr){
 }
 function cleanedFilename(result){return 'tafsir-atlas-'+result.surah.number+'-'+result.first+(result.first===result.last?'':'-'+result.last)}
 async function compose(s,first,last){
- const q=await fromPack('quran'), rows=[], sources=[];
+ const q=await fromPack('quran',s.number), rows=[], sources=[];
  for(let a=first;a<=last;a++){
-  const text=q[String(s.number)]?.[a-1];if(typeof text!=='string'||!text)throw new Error('تعذّر التحقق من نص الآية '+a+'.');
+  const text=q[a-1];if(typeof text!=='string'||!text)throw new Error('تعذّر التحقق من نص الآية '+a+'.');
   rows.push([a,text]);
  }
  for(const source of cfg.sources.filter(x=>marked.has(x.id))){
    const passes=[], covered=new Set(), parts=[];
    if($('data-'+source.id)){
-    const data=await fromPack(source.id);
-    const found=data[String(s.number)]||[];
+    const found=await fromPack(source.id,s.number);
     parts.push({type:'bundled',edition:source.edition,found});
    }
    for(const p of imported.get(source.id)||[])parts.push({type:'file',edition:p.edition,title:p.title,name:p.name,sourceUrl:p.sourceUrl,found:p.groups[String(s.number)]||[]});
@@ -191,12 +218,13 @@ async function compose(s,first,last){
    const missing=rows.map(r=>r[0]).filter(x=>!covered.has(x));
    sources.push({source,passes,missing,parts,coveredCount:covered.size,refs,index});
  }
- return {surah:s,first,last,rows,sources,translations:sources.filter(x=>x.source.kind==='translation'),commentaries:sources.filter(x=>x.source.kind!=='translation')};
+ return {surah:s,first,last,rows,sources,pack:activePack(),translations:sources.filter(x=>x.source.kind==='translation'),commentaries:sources.filter(x=>x.source.kind!=='translation'),added:AtlasLocal.matches(additions,activePack(),s.number,first,last,true)};
 }
 function sourceMeta(x){return [x.source.edition,x.source.credit,x.source.scope].filter(Boolean).join(' · ');}
 const abstract='نص القرآن وترجمات معاني الآيات، ثم مواد التفسير العربي. قد يشرح مصدر عدة آيات في موضع واحد؛ يُنقل الموضع كاملًا كما ورد. غياب النص في نسخة لا يعني أن المؤلف لم يفسّر الآية.';
 function asTxt(r){
  const s=r.surah.number, lines=['أطلس التفسير','سورة '+r.surah.name+' | '+label(s,r.first,r.last),abstract,'','نص الآيات'];
+ if(r.pack)lines.splice(2,0,'الحزمة: '+r.pack);
  for(const [v,t] of r.rows)lines.push('['+label(s,v)+'] '+t);
  if(r.translations.length){
   lines.push('','========================================','ترجمات معاني الآيات | Qur’an verse translations',label(s,r.first,r.last));
@@ -218,7 +246,8 @@ function asTxt(r){
    if(source.notice&&parts.some(p=>p.type==='bundled'))lines.push(source.notice);
   }
  }
- if(r.commentaries.length)lines.push('','========================================','التفسير العربي | Arabic tafsir',label(s,r.first,r.last));
+ const written=r.added.filter(x=>x.kind==='written'), recordings=r.added.filter(x=>x.kind==='recording');
+ if(r.commentaries.length||written.length)lines.push('','========================================','التفسير العربي | Arabic tafsir',label(s,r.first,r.last));
  for(const {source,passes,missing,parts,coveredCount,refs,index} of r.commentaries){
   lines.push('','========================================',source.title);
   if(!index||parts.length)lines.push('التغطية: '+coveredCount+' من '+r.rows.length+' آية');
@@ -237,6 +266,8 @@ function asTxt(r){
    if(p.notes)lines.push(p.notes);
   }
  }
+ if(written.length){lines.push('','نصوص تفسير أضفتها');for(const piece of written)appendLocalText(lines,piece,r);}
+ if(recordings.length){lines.push('','========================================','تفريغ تسجيلات أضفتها | Recording transcripts');for(const piece of recordings)appendLocalText(lines,piece,r);}
  lines.push('','حقوق المصادر','المصحف بالرسم العثماني — مشروع تنزيل، الإصدار 1.1 · https://tanzil.net/',cfg.quranNotice);
  return lines.join('\n')+'\n';
 }
@@ -247,6 +278,7 @@ function printTree(target,r,lim=Infinity,print=false){
  if(!print){head.id='preview-title';head.tabIndex=-1;}
  target.append(head);
  const range=node('p','سورة '+r.surah.name+' ');range.append(nb('('+label(r.surah.number,r.first,r.last)+')'));target.append(range);
+ if(r.pack)target.append(node('p','الحزمة: '+r.pack,'meta'));
  target.append(node('p',abstract,'notice'));
  const q=section('نص الآيات',print?2:3), list=node('ol',null,'verse-grid');
  for(const [v,t] of r.rows.slice(0,lim)){
@@ -316,7 +348,18 @@ function printTree(target,r,lim=Infinity,print=false){
   if(x.passes.length>lim)b.append(node('p','تظهر هنا الفقرات الأولى. التنزيل يحتوي على '+x.passes.length+' فقرة.','muted small'));
    arabic.append(b);
  }
- if(r.commentaries.length)target.append(arabic);
+ const written=r.added.filter(x=>x.kind==='written'), recordings=r.added.filter(x=>x.kind==='recording');
+ if(written.length){
+  const own=section('نصوص تفسير أضفتها',print?3:4);own.classList.add('local-page-gap');
+  own.id=print?'print-written-additions':'preview-written-additions';
+  for(const x of written)appendVisualPiece(own,x,r,lim);
+  arabic.append(own);
+ }
+ if(r.commentaries.length||written.length)target.append(arabic);
+ if(recordings.length){
+  const media=section('تفريغ تسجيلات أضفتها',print?2:3);media.id=print?'print-recording-additions':'preview-recording-additions';
+  for(const x of recordings)appendVisualPiece(media,x,r,lim);target.append(media);
+ }
  if(print){
   const rights=section('حقوق المصادر',2), credits=node('p',null,'meta');credits.append(node('span','المصحف بالرسم العثماني، الإصدار 1.1. '),safeLink('https://tanzil.net/','مشروع تنزيل'));
   const copyright=node('p',cfg.quranNotice,'notes-pre en tanzil-notice');copyright.dir='ltr';copyright.lang='en';rights.append(credits,copyright);
@@ -333,7 +376,7 @@ $('surah').value='5';
 for(const s of cfg.sources)if(s.initial&&selected(s))marked.add(s.id);
 function paintPermissions(){
  const check=$('permission-check'), known=$('permission-known');
- const pending=cfg.sources.filter(x=>!x.placeholder&&!$('data-'+x.id));
+ const pending=cfg.sources.filter(x=>!x.placeholder&&!x.legacy&&!$('data-'+x.id));
  pending.sort((a,b)=>Number(!cfg.rights[a.id])-Number(!cfg.rights[b.id]));
  for(const s of pending){
   const e=node('article',null,'lic-item'), d=cfg.rights[s.id]||{};
@@ -364,20 +407,22 @@ function prefs(){
  const surah=Number($('surah').value), first=number($('first').value), last=number($('last').value);
  const count=surahs.get(surah)?.count;
  return {surah,first:first&&first<=count?first:1,last:last&&last>=first&&last<=count?last:count,
-   selected:[...marked],updateAuto:$('update-auto').checked};
+   selected:[...marked],updateAuto:$('update-auto').checked,pack:activePack(),localFlags:additions.map(x=>[x.id,x.enabled])};
 }
 function normalizePrefs(p, transfer=false){
  if(!p||!surahs.has(p.surah)||!Number.isInteger(p.first)||!Number.isInteger(p.last)||
    p.first<1||p.last<p.first||p.last>surahs.get(p.surah).count||!Array.isArray(p.selected)||p.selected.length>100)
    throw new Error('الإعدادات في الملف غير صالحة.');
  return {surah:p.surah,first:p.first,last:p.last,
-   selected:[...new Set(p.selected.filter(key=>typeof key==='string'&&map.has(key)&&!map.get(key).placeholder))],
-   updateAuto:transfer?false:p.updateAuto===true};
+   selected:[...new Set(p.selected.filter(key=>typeof key==='string'&&map.has(key)&&!map.get(key).placeholder&&!map.get(key).legacy))],
+   updateAuto:transfer?false:p.updateAuto===true,pack:AtlasLocal.packName(typeof p.pack==='string'?p.pack:''),
+   localFlags:Array.isArray(p.localFlags)?p.localFlags.slice(0,100).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='boolean'):[]};
 }
 function applyPrefs(good){
  $('surah').value=String(good.surah);$('first').value=String(good.first);$('last').value=String(good.last);setRange();
  marked.clear();for(const key of good.selected)if(selected(map.get(key)))marked.add(key);
- $('update-auto').checked=good.updateAuto;
+ $('update-auto').checked=good.updateAuto;$('pack-name').value=good.pack;
+ const flags=new Map(good.localFlags||[]);for(const piece of additions)if(flags.has(piece.id))piece.enabled=flags.get(piece.id);
 }
 function unavailableStorage(){
  storageAvailable=false;
@@ -423,12 +468,15 @@ async function restoreBackup(){
  if(loadingImport||!ready)return;
  const input=$('backup-file'), out=$('storage-status'), f=input.files[0];
  if(!f)return;
- if(!f.size||f.size>128*MB){displayStatus('اختر نسخة JSON بحجم لا يتجاوز 128 ميبيبايت.',true,out);return;}
+ if(!f.size||f.size>176*MB){displayStatus('اختر نسخة JSON بحجم لا يتجاوز 176 ميبيبايت.',true,out);return;}
  loadingImport=true;$('restore-backup').disabled=true;
  try{
   const backup=JSON.parse(await f.text());
-  if(backup?.schema!==BACKUP_FORMAT)throw new Error('هذا الملف ليس نسخة من أطلس التفسير.');
+  if(![BACKUP_FORMAT,'tafsir-atlas-backup/1'].includes(backup?.schema))throw new Error('هذا الملف ليس نسخة من أطلس التفسير.');
   const preference=normalizePrefs(backup.preferences,true), other=unpackInputs(backup.packages), combined=new Map(imported);
+  const pulled=AtlasLocal.collect(backup.additions??[],surahs), byId=new Map(additions.map(p=>[p.id,p]));
+  for(const piece of pulled){const prior=byId.get(piece.id);if(prior&&JSON.stringify(prior)!==JSON.stringify(piece))throw new Error('توجد إضافة مختلفة بالمعرّف نفسه. لم تتغيّر حزمك.');byId.set(piece.id,piece);}
+  const combinedAdditions=AtlasLocal.collect([...byId.values()],surahs);
   for(const [id,items] of other){
    const group=[...(combined.get(id)||[])], keys=new Map(group.map(p=>[localKey(p),p]));
    for(const incoming of items){
@@ -441,8 +489,8 @@ async function restoreBackup(){
   }
   // Check bounds again after merging, before making any changes.
   const checked=unpackInputs(packedInputs(combined));
-  if(storageAvailable){try{await AtlasStore.restore({prefs:preference,packages:packedInputs(checked)});}catch{unavailableStorage();}}
-  useInputs(checked);applyPrefs(preference);prefsMirror(preference);invalidate();paintSources();input.value='';
+  if(storageAvailable){try{await AtlasStore.restore({prefs:preference,packages:packedInputs(checked),additions:persistedPieces(combinedAdditions)});}catch{unavailableStorage();}}
+  additions=combinedAdditions;useInputs(checked);applyPrefs(preference);prefsMirror(preference);invalidate();paintSources();paintAdditions();input.value='';
   displayStatus(storageAvailable?'استُعيدت النسخة. ملفاتك الموجودة محفوظة.':'استُعيدت النسخة لهذه الجلسة فقط.',!storageAvailable,out);
  }catch(e){displayStatus(e.message||'تعذّرت استعادة النسخة.',true,out);}
  finally{loadingImport=false;$('restore-backup').disabled=!input.files.length;}
@@ -471,7 +519,8 @@ async function checkUpdates(){
 async function initialize(){
  $('prepare').disabled=true;
  try{
-  const [p,rows]=await Promise.all([AtlasStore.get('preferences'),AtlasStore.get('packages')]);
+  const [p,rows,localRows]=await Promise.all([AtlasStore.get('preferences'),AtlasStore.get('packages'),AtlasStore.get('additions')]);
+  if(localRows)additions=AtlasLocal.collect(localRows,surahs);
   if(rows)useInputs(unpackInputs(rows));
   let local;try{const raw=localStorage.getItem(PREF_KEY);if(raw)local=normalizePrefs(JSON.parse(raw));}catch{}
   if(local||p)applyPrefs(local||normalizePrefs(p));
@@ -479,7 +528,7 @@ async function initialize(){
   unavailableStorage();
   try{const raw=localStorage.getItem(PREF_KEY);if(raw)applyPrefs(normalizePrefs(JSON.parse(raw)));}catch{}
  }
- finally{ready=true;$('prepare').disabled=false;setRange();paintSources();paintPermissions();}
+ finally{ready=true;$('prepare').disabled=false;setRange();paintSources();paintPermissions();paintAdditions();}
  if($('update-auto').checked)checkUpdates();
 }
 $('settings-jump').addEventListener('click',()=>{$('settings').open=true;});
@@ -501,17 +550,16 @@ $('remove-import').addEventListener('click',async ()=>{
 $('update-auto').addEventListener('change',()=>persistPreferences());
 $('update-check').addEventListener('click',checkUpdates);
 $('export-backup').addEventListener('click',()=>{
- if(ready)save(JSON.stringify({schema:BACKUP_FORMAT,preferences:prefs(),packages:packedInputs()}),'tafsir-atlas-backup.json','application/json;charset=utf-8');
+ if(ready)save(JSON.stringify({schema:BACKUP_FORMAT,preferences:prefs(),packages:packedInputs(),additions:persistedPieces(additions)}),'tafsir-atlas-backup.json','application/json;charset=utf-8');
 });
 $('backup-file').addEventListener('change',()=>{$('restore-backup').disabled=!$('backup-file').files.length;});
 $('restore-backup').addEventListener('click',restoreBackup);
-initialize();
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();if(busy||!ready)return;
  const s=surahs.get(Number($('surah').value)), first=number($('first').value), last=number($('last').value);
  if(first===null||first<1||first>s.count){displayStatus('اكتب رقم الآية الأولى من 1 إلى '+s.count+'.',true);$('first').focus();return;}
  if(last===null||last<first||last>s.count){displayStatus('اكتب رقم الآية الأخيرة من '+first+' إلى '+s.count+'.',true);$('last').focus();return;}
- if(!marked.size){displayStatus('اختر مصدرًا واحدًا على الأقل.',true);($('choices').querySelector('input')||$('all')).focus();return;}
+ if(!marked.size&&!AtlasLocal.matches(additions,activePack(),s.number,first,last,true).length){displayStatus('اختر مصدرًا أو أضف نصًّا لهذه الآيات.',true);($('choices').querySelector('input')||$('all')).focus();return;}
  persistPreferences();
  const version=rev;
  busy=true;$('prepare').disabled=true;displayStatus('يجري تجهيز الملف…');

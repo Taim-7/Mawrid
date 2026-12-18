@@ -22,7 +22,7 @@ details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.55rem} su
 
 @media(max-width:640px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.range{grid-template-columns:1fr 1fr}.range .first{grid-column:1/-1}.import{grid-template-columns:minmax(0,1fr)}header.site{padding:1.15rem 0}}@media(max-width:375px){.choices{grid-template-columns:1fr}}
 @media print{@page{size:A4;margin:17mm 15mm 16mm;@bottom-center{direction:ltr;content:counter(page) ' / ' counter(pages);font:8pt Arial,sans-serif;color:#506257}}html{font-size:12pt;background:white;color:#132618}body{margin:0}.site,.app{display:none!important}.print-only.ready{display:block}.print-only a{color:#174b33}.print-only h1{font-size:23pt}.print-only .section{padding-top:.44rem}.print-only h2,.print-only h3,.print-only h4,.print-only .section-head{break-after:avoid}.print-only .meta{font-size:.84em}.print-only .text-block{line-height:1.64;orphans:3;widows:3}.print-only .verse-grid li{break-inside:avoid}.print-only .notice,.print-only .gaps{background:transparent;outline:1px solid #c5d2c7;outline-offset:-1px}.print-only .passage{border-color:#ccd8cf}}
-[hidden]{display:none!important}.translation-source .source-name{font-size:1.13rem}.translation-body{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere}.translation-pass{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.46rem;align-items:baseline}.translation-pass .meta{grid-column:2}.translation-pass p{margin:.12rem 0 .43rem} #settings .choice{margin:.42rem 0;max-width:28em} #settings .top-actions{margin:.5rem 0} .lic-jump{display:inline-block;margin-top:.43rem;font-size:.87rem}.lic-checklist{padding-inline-start:1.45rem;margin:.37rem 0 .58rem}.lic-checklist li{margin:.16rem 0}.lic-item{margin-top:.65rem;padding:.61rem .65rem;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.lic-item h4{margin-bottom:.15rem;color:var(--accent-ink)}.lic-item p{margin:.18rem 0}.lic-links{display:flex;flex-wrap:wrap;gap:.75em}.lic-available summary{font-size:.96rem}@media print{.lic-jump{display:none}}</style>
+[hidden]{display:none!important} textarea{font:inherit;width:100%;min-height:8rem;padding:.48rem .6rem;border:1px solid #b9c8bc;border-radius:7px;background:var(--surface);color:var(--ink);resize:vertical} textarea:focus-visible{outline:3px solid #2d8563;outline-offset:4px}.local-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.53rem}.local-row,.local-range,.local-file,#local-editor .input{margin:.45rem 0}.pack-label{max-inline-size:30rem}.local-list{list-style:none;margin:.6rem 0;padding:0}.local-list li{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:.5rem 0;border-top:1px solid var(--line)}.local-list li>.local-label{flex:1;min-inline-size:10rem}.local-list .local-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.local-list .local-actions label{display:flex;align-items:center;gap:.35rem;min-height:42px}.timecode{font-size:.8rem;direction:ltr;unicode-bidi:isolate}.recording-cue{margin:.36rem 0}.recording-cue p{margin:.15rem 0 .38rem}.local-disclosure{margin:.25rem 0}.local-title{overflow-wrap:anywhere}.local-proof-text{max-height:17.5rem;overflow:auto}.local-print ul{margin:.3rem 0 .55rem}.local-print .recording-cue{break-inside:avoid}@media print{.local-print>h4,.local-print>.meta,.local-print>.local-disclosure{break-after:avoid}.local-print .local-preserve{orphans:3;widows:3}}.local-preserve{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;line-height:1.63}.local-page-gap{margin-top:.55rem}@media(max-width:640px){.local-row{grid-template-columns:minmax(0,1fr)}}.translation-source .source-name{font-size:1.13rem}.translation-body{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere}.translation-pass{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.46rem;align-items:baseline}.translation-pass .meta{grid-column:2}.translation-pass p{margin:.12rem 0 .43rem} #settings .choice{margin:.42rem 0;max-width:28em} #settings .top-actions{margin:.5rem 0} .lic-jump{display:inline-block;margin-top:.43rem;font-size:.87rem}.lic-checklist{padding-inline-start:1.45rem;margin:.37rem 0 .58rem}.lic-checklist li{margin:.16rem 0}.lic-item{margin-top:.65rem;padding:.61rem .65rem;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.lic-item h4{margin-bottom:.15rem;color:var(--accent-ink)}.lic-item p{margin:.18rem 0}.lic-links{display:flex;flex-wrap:wrap;gap:.75em}.lic-available summary{font-size:.96rem}@media print{.lic-jump{display:none}}</style>
 </head>
 <body>
 <header class="site"><div class="wrap"><h1>أطلس التفسير</h1><p class="muted">اختر الآيات والمصادر. نزّل النصوص الأصلية في ملف واحد، أو احفظها PDF.</p><a class="lic-jump" href="#licensing" id="licence-jump">التراخيص والأذونات</a><a class="lic-jump" style="margin-inline-start:1em" href="#settings" id="settings-jump">الإعدادات والتحديثات</a><p id="update-banner" class="notice small" style="margin-top:.6rem" role="status" hidden></p></div></header>
@@ -52,7 +52,45 @@ details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.55rem} su
       <div class="top-actions"><button id="import-now" type="button">تحميل الملف</button><button id="download-template" type="button">تنزيل مثال للصيغة</button><button id="remove-import" type="button" disabled>إزالة النسخ المحمّلة لهذا المصدر</button></div><p id="import-status" class="status small" role="status" aria-live="polite"></p>
    </details>
   </section>
-  <div class="bar"><button type="submit" class="primary" id="prepare">جهّز الملف</button><button type="button" id="download-text" disabled>تنزيل TXT</button><button type="button" id="print" disabled aria-describedby="pdf-help">حفظ PDF</button><span id="status" class="progress status small" role="status" aria-live="polite"></span></div>
+  <section id="local-attachments" class="panel" style="margin-top:.9rem" aria-labelledby="local-head">
+    <div class="subheading"><h2 id="local-head">إضافات الحزمة</h2><div class="top-actions">
+     <button id="add-local-tafsir" type="button">أضف نصّ تفسير</button><button id="add-local-recording" type="button">أضف تفريغ تسجيل</button>
+    </div></div>
+    <div class="input pack-label"><label for="pack-name">اسم الحزمة (اختياري)</label><input id="pack-name" type="text" list="pack-names" maxlength="80" placeholder="الحزمة الحالية" autocomplete="off" aria-describedby="pack-help"><datalist id="pack-names"></datalist></div>
+    <p id="pack-help" class="small muted">تظهر إضافات هذه الحزمة فقط عند اختيار الآيات التي تتقاطع مع نطاقها. استخدم اسمًا آخر للفصل بين مشروعين للآيات نفسها.</p>
+    <ul id="local-list" class="local-list"></ul>
+    <p id="local-empty" class="small muted"></p>
+    <section class="section" id="local-editor" aria-labelledby="local-editor-title" hidden>
+     <h3 id="local-editor-title" tabindex="-1"></h3>
+     <p id="editing-pack" class="muted small"></p>
+     <div class="range local-range">
+      <div class="input first"><label for="local-surah">السورة</label><select id="local-surah"></select></div>
+      <div class="input"><label for="local-first">من الآية</label><input id="local-first" type="text" maxlength="3" inputmode="numeric" dir="ltr" class="num"></div>
+      <div class="input"><label for="local-last">إلى الآية</label><input id="local-last" type="text" maxlength="3" inputmode="numeric" dir="ltr" class="num"></div>
+     </div>
+     <div class="local-row">
+      <div class="input"><label for="local-title">العنوان (اختياري)</label><input id="local-title" type="text" maxlength="250"></div>
+      <div class="input"><label for="local-author" id="local-author-label">المؤلف (اختياري)</label><input id="local-author" type="text" maxlength="200"></div>
+     </div>
+     <div class="input"><label for="local-source">مرجع أو رابط (اختياري)</label><input id="local-source" type="text" maxlength="750"></div>
+     <div id="recording-fields" hidden>
+      <div class="local-row">
+       <div class="input"><label for="recording-format">صيغة النص</label><select id="recording-format"><option value="text">نص عادي أو منسوخ من التفريغ</option><option value="srt">SRT</option><option value="vtt">WebVTT</option></select></div>
+       <div class="input"><label for="recording-status">كيف أُعدّ التفريغ؟</label><select id="recording-status"><option value="unknown">غير معروف</option><option value="youtube-auto">تلقائي من YouTube</option><option value="local-auto">تفريغ آلي محلي</option><option value="human-supplied">تفريغ يدوي</option></select></div>
+      </div>
+      <div class="input local-file"><label for="recording-file">افتح ملف SRT أو VTT أو TXT من جهازك</label><input id="recording-file" type="file" accept=".srt,.vtt,.txt,text/plain,text/vtt,application/x-subrip"></div>
+      <div class="input"><label for="recording-video">رابط فيديو YouTube (اختياري)</label><input id="recording-video" type="text" maxlength="1000" dir="ltr"></div>
+      <div class="top-actions" style="margin:.35rem 0"><a id="recording-watch" target="_blank" rel="noopener noreferrer" hidden>افتح الفيديو على YouTube</a>
+       <a href="https://support.google.com/youtube/answer/15930243" target="_blank" rel="noopener noreferrer">كيف تفتح التفريغ على YouTube؟</a></div>
+      <p id="recording-help" class="muted small">في وصف الفيديو اختر «عرض النص» إذا كان متاحًا، ثم ألصق ما يحق لك استعماله. إن لم توجد تسميات، افتح ملفًا أنشأته من تسجيل محلي مأذون به. لا يحمّل أطلس التفسير الفيديو ولا يرفع تسجيلك لأي خدمة.</p>
+     </div>
+     <div class="input"><label for="local-body" id="local-body-label">نص التفسير</label><textarea id="local-body" rows="8" spellcheck="false" dir="auto" maxlength="4194304"></textarea></div>
+     <div class="top-actions"><button type="button" id="save-local" class="primary">أضف إلى الحزمة</button><button type="button" id="preview-local">معاينة</button><button type="button" id="cancel-local">إلغاء</button></div>
+     <section id="local-proof" class="notice" aria-label="معاينة الإضافة" hidden></section>
+    </section>
+    <p id="local-status" class="status small" role="status" aria-live="polite"></p>
+   </section>
+   <div class="bar"><button type="submit" class="primary" id="prepare">جهّز الملف</button><button type="button" id="download-text" disabled>تنزيل TXT</button><button type="button" id="print" disabled aria-describedby="pdf-help">حفظ PDF</button><span id="status" class="progress status small" role="status" aria-live="polite"></span></div>
   <span class="small muted" id="pdf-help">لحفظ PDF، اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</span>
 </form>
 <section id="preview" class="panel preview hidden" aria-label="معاينة الملف"></section>
@@ -63,7 +101,7 @@ details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.55rem} su
    <p class="muted small">متوقف افتراضيًا. يطلب رقم أحدث إصدار منشور فقط، ولا يرسل اختياراتك أو ملفاتك. المستودع الخاص يتطلب فتح صفحة الإصدارات بعد تسجيل الدخول. لا يُنزّل التطبيق تحديثًا ولا يثبّته تلقائيًا.</p>
    <div class="top-actions"><button type="button" id="update-check">تحقّق الآن</button><a href="https://github.com/Taim-7/tafsir-atlas/releases" target="_blank" rel="noopener noreferrer">إصدارات GitHub</a></div>
    <p id="update-status" class="status small" role="status" aria-live="polite"></p>
-   <h2 style="margin-top:.65rem">ملفاتك وإعداداتك</h2>
+      <h2 style="margin-top:.65rem">ملفاتك وإعداداتك</h2><p class="notice small" hidden id="legacy-translation-notice">توجد ملفات ترجمة من الإصدار السابق. تُحفظ في النسخة الاحتياطية، ولا تدخل في ملف الآيات.</p>
    <p class="muted small">عند التحديث في المجلد نفسه، افتح الملف بنفس الاسم والمتصفح. إذا نقلت التطبيق أو غيّرت المتصفح، صدّر نسخة واستعدها. قد تحتوي النسخة على نصوصك المحلية؛ لا تشاركها إلا بإذن.</p>
    <div class="top-actions"><button type="button" id="export-backup">حفظ نسخة محلية</button><label for="backup-file">استعادة نسخة</label><input id="backup-file" type="file" accept=".json,application/json"><button type="button" id="restore-backup" disabled>استعادة</button></div>
    <p id="storage-status" class="status small" role="status" aria-live="polite"></p>
@@ -82,7 +120,7 @@ details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.55rem} su
 <div id="permission-check"></div>
 <details class="lic-available"><summary>تراخيص النصوص المضمّنة</summary><div id="permission-known"></div></details>
 </details></section>
-<footer class="muted small">يعمل دون اتصال. لا يولّد تفسيرًا ولا ينسب نصًّا مفقودًا إلى مؤلفه. <span lang="en" dir="ltr" class="en">Tafsir Atlas · v1.2.0</span></footer>
+<footer class="muted small">يعمل دون اتصال. لا يولّد تفسيرًا ولا ينسب نصًّا مفقودًا إلى مؤلفه. <span lang="en" dir="ltr" class="en">Tafsir Atlas · v1.3.0</span></footer>
 </main>
 <main id="print-document" class="print-only" aria-label="نصوص التفسير"></main>
 <!-- ATLAS_CFG -->
@@ -91,6 +129,8 @@ details{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.55rem} su
 <!-- ATLAS_STORE -->
 <!-- ATLAS_TRANSLATORS -->
 <!-- ATLAS_UPDATES -->
+<!-- ATLAS_LOCAL -->
 <!-- ATLAS_APP -->
+<!-- ATLAS_LOCAL_UI -->
 </body>
 </html>
