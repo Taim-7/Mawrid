@@ -23,13 +23,13 @@ def check(path,pdf=None,shot=None):
   expect(loc('#prepare')).to_be_enabled()
   expect(loc('#translation-choice input')).to_have_count(2)
   def choose(s,a,z,pack):
-   loc('#surah').select_option(str(s));loc('#first').fill(str(a));loc('#last').fill(str(z));loc('#pack-name').fill(pack)
+   loc('#surah').select_option(str(s));loc('#first').fill(str(a));loc('#last').fill(str(z));loc('#pack-settings').evaluate('(e)=>e.open=true');loc('#pack-name').fill(pack)
   def txt():
    loc('#prepare').click();expect(loc('#download-text')).to_be_enabled(timeout=45000)
    with pg.expect_download() as download:loc('#download-text').click()
    return Path(download.value.path()).read_text()
   choose(5,32,33,'بحث المائدة')
-  loc('#clear').click();loc('#select-saheeh').check();loc('#select-abdel-haleem').check()
+  loc('#clear').click();loc('#select-saheeh').check();loc('#select-hilali-khan').check()
   loc('#add-local-tafsir').click();expect(loc('#local-first')).to_have_value('32');expect(loc('#local-last')).to_have_value('33')
   loc('#local-title').fill('مقتطف للدراسة');loc('#local-author').fill('اسم مرجعي محلي');loc('#local-source').fill('الطبعة التجريبية، ص 32')
   loc('#local-body').fill(PASTED)
@@ -43,7 +43,7 @@ def check(path,pdf=None,shot=None):
   expect(loc('#local-list li')).to_have_count(0)
   loc('#add-local-tafsir').click();loc('#local-title').fill('النص الآخر');loc('#local-body').fill('مادة مستقلّة للحزمة الثانية.')
   loc('#save-local').click();expect(loc('#local-status')).to_contain_text('حُفظت الإضافة')
-  t=txt();assert 'مادة مستقلّة للحزمة الثانية.' in t and EDITED not in t and 'الحزمة: مشروع آخر' in t
+  t=txt();assert 'مادة مستقلّة للحزمة الثانية.' in t and EDITED not in t and 'مشروع آخر' in t
   choose(5,32,33,'بحث المائدة')
   loc('#add-local-recording').click();loc('#local-author').fill('القناة التجريبية')
   loc('#recording-status').select_option('youtube-auto')
@@ -61,8 +61,8 @@ def check(path,pdf=None,shot=None):
   loc('#save-local').click();expect(loc('#local-status')).to_contain_text('حُفظت الإضافة')
   expect(loc('#local-list li')).to_have_count(2)
   t=txt()
-  assert EDITED in t and 'الحزمة: بحث المائدة' in t and 'تتمةٌ غير مدقّقة.' in t and 'https://www.youtube.com/watch?v='+VIDEO+'&t=5s' in t
-  assert t.index('ترجمات معاني الآيات |') < t.index('التفسير العربي |') < t.index(EDITED) < t.index('تفريغ تسجيلات أضفتها |') < t.index('تتمةٌ غير مدقّقة.')
+  assert EDITED in t and 'بحث المائدة' in t and 'تتمةٌ غير مدقّقة.' in t and 'https://www.youtube.com/' not in t and '00:00:05.100' in t
+  assert t.index('ترجمات معاني الآيات') < t.index('التفسير العربي') < t.index(EDITED) < t.index('تفريغ تسجيلات أضفتها') < t.index('تتمةٌ غير مدقّقة.')
   assert 'مادة مستقلّة للحزمة الثانية.' not in t
   # SRT including common Windows UTF-16 BOM, and malformed-file rejection.
   loc('#add-local-recording').click()
@@ -81,7 +81,7 @@ def check(path,pdf=None,shot=None):
   choose(5,33,33,'بحث المائدة')
   t=txt();assert EDITED in t and 'أُبقي المقطع كاملًا' in t
   choose(5,40,40,'بحث المائدة')
-  t=txt();assert EDITED not in t and 'تفريغ تسجيلات أضفتها |' not in t
+  t=txt();assert EDITED not in t and 'تفريغ تسجيلات أضفتها' not in t
   choose(5,32,33,'بحث المائدة')
   # An excluded item can stay saved without appearing in exports.
   loc('#local-list input[aria-label="أدرج مقتطف للدراسة في التصدير"]').uncheck()
@@ -112,14 +112,15 @@ def check(path,pdf=None,shot=None):
   # The full catalogue is exercised by the independent complete-range TXT suite.
   loc('#clear').click()
   loc('#select-saheeh').check()
-  loc('#select-abdel-haleem').check()
+  loc('#select-hilali-khan').check()
   txt()
   loc('#print').click()
   expect(loc('#print-document')).to_have_class(re.compile('ready'))
   expect(loc('#print-written-additions')).to_have_count(1)
   expect(loc('#print-recording-additions')).to_have_count(1)
-  pg.wait_for_function('window.__printRequested===true')
+  pg.wait_for_function('()=>window.__printRequested===true')
   assert not errors and not calls,(errors,calls)
+  assert loc('#print-recording-additions a.timecode').first.get_attribute('href')=='https://www.youtube.com/watch?v='+VIDEO+'&t=5s'
   if pdf:pg.pdf(path=pdf,tagged=True,prefer_css_page_size=True,print_background=True)
   if shot:
    loc('#settings').evaluate('(e)=>e.open=false')

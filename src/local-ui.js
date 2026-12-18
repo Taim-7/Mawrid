@@ -94,7 +94,7 @@ function paintAdditions(){
   actions.append(enabled,edit,remove);li.append(meta,actions);list.append(li);
  }
  $('local-empty').textContent=found.length?'':'لا إضافات لهذه الحزمة في نطاق الآيات الحالي.';
- $('legacy-translation-notice').hidden=!(imported.get('third-translation')||[]).length;
+ $('legacy-translation-notice').hidden=!['abdel-haleem','third-translation'].some(id=>imported.get(id)?.length);
 }
 async function readCaptionFile(){
  const f=$('recording-file').files[0], at=editingLocal;
@@ -121,19 +121,19 @@ function safeSource(value){
  const url=AtlasTranslators.sourceURL(value);
  return url?safeLink(url,url):node('span',value);
 }
-function appendVisualPiece(container,item,r,lim=Infinity){
+function appendVisualPiece(container,item,r,lim=Infinity,clean=false,level=4){
  const el=node('article',null,'passage local-print');
- const h=node('h4',pieceTitle(item),'local-title');
+ const h=node('h'+level,pieceTitle(item),'local-title');
  el.append(h);
  const meta=node('p',null,'meta');
  meta.append(nb(label(item.surah,item.first,item.last)));
  if(item.author)meta.append(document.createTextNode(' · '+item.author));
- if(item.source)meta.append(document.createTextNode(' · '),safeSource(item.source));
+ if(item.source){const url=AtlasTranslators.sourceURL(item.source);meta.append(document.createTextNode(' · '),clean&&url?safeLink(url,'مرجع الإضافة'):safeSource(item.source));}
  el.append(meta);
  const scope=item.first<r.first||item.last>r.last;
  if(scope)el.append(node('p','يتقاطع هذا المقطع مع نطاق التصدير، وأُبقي نصّه كاملًا.','small muted local-disclosure'));
  if(item.kind==='written'){
-  el.append(node('p','نصّ ألصقته. لم يتحقق التطبيق من نسبته أو مطابقته لطبعة.','small muted local-disclosure'),
+  el.append(node('p','نصّ أضفته، دون مقابلة على طبعة.','small muted local-disclosure'),
     node('p',item.body,'local-preserve '+(Number.isFinite(lim)?'local-proof-text':'')));
  }else{
   el.append(node('p',AtlasLocal.statusLabels[item.status]+'؛ ربطتَ التسجيل بالآيات، لا توقيت كل آية.','small muted local-disclosure'));
@@ -154,17 +154,16 @@ function appendVisualPiece(container,item,r,lim=Infinity){
 }
 function appendLocalText(lines,piece,r){
  lines.push('',pieceTitle(piece),'['+label(piece.surah,piece.first,piece.last)+']'+(piece.author?' · '+piece.author:''));
- if(piece.source)lines.push('المرجع المدخل: '+piece.source);
+ if(piece.source&&!AtlasTranslators.sourceURL(piece.source))lines.push('المرجع: '+piece.source);
  if(piece.first<r.first||piece.last>r.last)lines.push('يتقاطع النطاقان. أُبقي المقطع كاملًا.');
  if(piece.kind==='written'){
-  lines.push('نصّ ألصقته؛ لم يتحقق التطبيق من نسبته أو مطابقته لطبعة.','',piece.body);
+  lines.push('نصّ أضفته، دون مقابلة على طبعة.','',piece.body);
  }else{
   lines.push(AtlasLocal.statusLabels[piece.status]+'؛ الآيات التي ربطتَ بها التسجيل لا تقابل توقيت كل آية.');
-  if(piece.video)lines.push('الفيديو: '+piece.video);
-  const cues=AtlasLocal.parseTimed(piece.body,piece.format), vid=AtlasLocal.youtubeId(piece.video);
+  const cues=AtlasLocal.parseTimed(piece.body,piece.format);
   if(!cues.length)lines.push('',piece.body);
   else{
-   for(const cue of cues)lines.push('','['+cue.label+']'+(vid?' '+AtlasLocal.clipURL(vid,cue.start):''),cue.content);
+   for(const cue of cues)lines.push('','['+cue.label+']',cue.content);
   }
  }
 }

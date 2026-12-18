@@ -28,7 +28,8 @@
       "number": 5,
       "count": 120,
       "name": "المائدة",
-      "translit": "Al-Maaida"
+      "translit": "Al-Maaida",
+      "fileName": "Al-Maidah"
     },
     {
       "number": 6,
@@ -690,15 +691,35 @@
       "id": "saheeh",
       "title": "Saheeh International",
       "kind": "translation",
-      "badge": "إنجليزي · الإصدار 1.1.2",
+      "badge": "إنجليزي · يعمل دون اتصال",
       "edition": "Saheeh International · Noor International Center, version 1.1.2 (CSV 1)",
       "credit": "QuranEnc.com",
       "url": "https://quranenc.com/en/browse/english_saheeh",
-      "licenseUrl": "https://quranenc.com/en/home/api/terms",
-      "license": "QuranEnc.com terms: https://quranenc.com/en/home/api/terms",
+      "licenseUrl": "https://quranenc.com/en/home/about/terms-of-use",
+      "license": "QuranEnc.com terms of reuse",
       "note": "نسخة إنجليزية منفصلة عن التفسير.",
       "notice": "Translation Info:\r\n#---------------------------\r\n# Translation of the meanings of the Noble Qur'an\r\n# Language: English\r\n# Translation ID: english_saheeh\r\n# Source: https://quranenc.com\r\n# URL: https://quranenc.com/en/browse/english_saheeh\r\n# Last update: 2025-06-24 16:37:27 (v1.1.2-csv.1)\r\n# Check for updates: https://quranenc.com/check/english_saheeh/v1.1.2-csv.1\r\n# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!\r\n#---------------------------",
       "translator": "Saheeh International",
+      "initial": true,
+      "version": "1.1.2",
+      "publisher": "Noor International Center",
+      "creditGroup": "quranenc"
+    },
+    {
+      "id": "hilali-khan",
+      "title": "Al-Hilali & Muhsin Khan",
+      "kind": "translation",
+      "translator": "Al-Hilali & Muhsin Khan",
+      "badge": "إنجليزي · يعمل دون اتصال",
+      "edition": "The Noble Qur’an, Muhammad Taqi-ud-Din al-Hilali and Muhammad Muhsin Khan · QuranEnc digital v1.1.3 (CSV 1)",
+      "publisher": "King Fahd Qur’an Printing Complex",
+      "version": "1.1.3",
+      "credit": "QuranEnc.com",
+      "creditGroup": "quranenc",
+      "url": "https://quranenc.com/en/browse/english_hilali_khan",
+      "licenseUrl": "https://quranenc.com/en/home/about/terms-of-use",
+      "license": "QuranEnc.com terms of reuse",
+      "notice": "Translation Info:\r\n#---------------------------\r\n# Translation of the meanings of the Noble Qur'an\r\n# Language: English\r\n# Translation ID: english_hilali_khan\r\n# Source: https://quranenc.com\r\n# URL: https://quranenc.com/en/browse/english_hilali_khan\r\n# Last update: 2026-11-04 11:01:42 (v1.1.3-csv.1)\r\n# Check for updates: https://quranenc.com/check/english_hilali_khan/v1.1.3-csv.1\r\n# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!\r\n#---------------------------",
       "initial": true
     },
     {
@@ -712,7 +733,7 @@
       "licenseUrl": "https://academic.oup.com/pages/purchasing/rights-and-permissions",
       "license": "حقوق النص لأصحابه؛ إذن إعادة التوزيع غير متحقّق. النص غير مضمّن؛ افتح نسخة محلية مأذونًا بها.",
       "badge": "نسخة محلية فقط",
-      "initial": true
+      "legacy": true
     },
     {
       "id": "third-translation",
@@ -733,26 +754,28 @@
     {
       "id": "mujahid",
       "title": "تفسير مجاهد",
-      "kind": "tafsir",
+      "kind": "reports",
       "badge": "روايات متفرّقة · مع الصفحة",
       "edition": "دار الفكر الإسلامي الحديثة، الطبعة الأولى، 1410 هـ، تحقيق محمد عبد السلام أبو النيل",
       "credit": "Quranpedia.net · بيانات 2026-08-10 / سجل 2026-12-16",
       "scope": "المواضع المتحققة من الروايات، ولا يُستكمل الفراغ من غير الكتاب.",
       "url": "https://quranpedia.net/book/269",
       "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
-      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md"
+      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md",
+      "creditGroup": "quranpedia"
     },
     {
       "id": "nasai",
       "title": "تفسير النسائي",
       "badge": "روايات متفرّقة · مع ترقيم المصدر",
-      "kind": "tafsir",
+      "kind": "reports",
       "edition": "نسخة الموسوعة القرآنية رقم 27759؛ الطبعة الورقية غير مبيّنة",
       "credit": "Quranpedia.net · بيانات 2026-08-10 / سجل 2026-12-16",
       "scope": "نصوص النسائي المثبتة في الفهرس، دون ملء الآيات الناقصة. الرقم من النسخة الرقمية.",
       "url": "https://quranpedia.net/book/27759",
       "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
-      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md"
+      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md",
+      "creditGroup": "quranpedia"
     },
     {
       "url": "https://github.com/tafsircenter/tafsir-mcp",
@@ -764,7 +787,8 @@
       "id": "ibn-kathir",
       "title": "تفسير ابن كثير",
       "initial": true,
-      "edition": "تفسير القرآن العظيم، نسخة المركز الرقمية"
+      "edition": "تفسير القرآن العظيم، نسخة المركز الرقمية",
+      "creditGroup": "tafsircenter"
     },
     {
       "url": "https://github.com/tafsircenter/tafsir-mcp",
@@ -776,7 +800,8 @@
       "id": "tabari",
       "title": "تفسير الطبري",
       "initial": true,
-      "edition": "جامع البيان، نسخة المركز الرقمية"
+      "edition": "جامع البيان، نسخة المركز الرقمية",
+      "creditGroup": "tafsircenter"
     },
     {
       "url": "https://github.com/tafsircenter/tafsir-mcp",
@@ -788,7 +813,8 @@
       "id": "saadi",
       "title": "تفسير السعدي",
       "initial": true,
-      "edition": "تيسير الكريم الرحمن، نسخة المركز الرقمية"
+      "edition": "تيسير الكريم الرحمن، نسخة المركز الرقمية",
+      "creditGroup": "tafsircenter"
     },
     {
       "url": "https://github.com/tafsircenter/tafsir-mcp",
@@ -802,7 +828,8 @@
       "edition": "مجمع الملك فهد، نسخة المركز الرقمية",
       "manual": true,
       "badge": "اختيار يدوي فقط",
-      "initial": false
+      "initial": false,
+      "creditGroup": "tafsircenter"
     },
     {
       "url": "https://github.com/tafsircenter/tafsir-mcp",
@@ -814,7 +841,8 @@
       "id": "baghawi",
       "title": "تفسير البغوي",
       "initial": true,
-      "edition": "معالم التنزيل، نسخة المركز الرقمية"
+      "edition": "معالم التنزيل، نسخة المركز الرقمية",
+      "creditGroup": "tafsircenter"
     },
     {
       "id": "irab",
@@ -875,7 +903,8 @@
       "scope": "نصّ مفهرس، دون الحواشي الحديثة والعناوين الجارية التي أمكن فصلها.",
       "url": "https://quranpedia.net/book/134",
       "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
-      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md"
+      "license": "Quranpedia.net data licence · https://api.quranpedia.net/dumps/LICENSE.md",
+      "creditGroup": "quranpedia"
     },
     {
       "id": "ibn-al-qayyim",
@@ -947,7 +976,7 @@
       "note": "المجموعة التي في صورتك؛ مختارات من نصوص متفرقة، لا تغطية كاملة لكل الآيات."
     },
     {
-      "kind": "tafsir",
+      "kind": "reports",
       "id": "ath-thawri",
       "title": "تفسير سفيان الثوري",
       "url": "https://quranpedia.net/book/27758",
@@ -957,7 +986,8 @@
       "credit": "الموسوعة القرآنية Quranpedia.net، إصدار البيانات 2026-08-10؛ فهرس 2026-12-16",
       "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
       "license": "متن تراثي؛ رخصة بيانات الموسوعة القرآنية، مع ذكر المصدر وتاريخ النسخة.",
-      "badge": "روايات مختارة دون اتصال"
+      "badge": "روايات مختارة دون اتصال",
+      "creditGroup": "quranpedia"
     },
     {
       "kind": "tafsir",
@@ -998,7 +1028,7 @@
       "note": "لم تُعتمد نسخة مفهرسة."
     },
     {
-      "kind": "tafsir",
+      "kind": "reports",
       "id": "ibn-mundhir",
       "title": "تفسير ابن المنذر",
       "url": "https://quranpedia.net/book/295",
@@ -1008,7 +1038,8 @@
       "credit": "الموسوعة القرآنية Quranpedia.net، إصدار البيانات 2026-08-10؛ فهرس 2026-12-16",
       "licenseUrl": "https://api.quranpedia.net/dumps/LICENSE.md",
       "license": "متن تراثي؛ رخصة بيانات الموسوعة القرآنية، مع ذكر المصدر وتاريخ النسخة.",
-      "badge": "روايات مختارة دون اتصال"
+      "badge": "روايات مختارة دون اتصال",
+      "creditGroup": "quranpedia"
     },
     {
       "kind": "tafsir",
@@ -14757,6 +14788,88 @@
           "111": "https://shamela.ws/book/11547/233"
         }
       }
+    },
+    {
+      "id": "bukhari-tafsir",
+      "title": "كتاب التفسير من صحيح البخاري",
+      "kind": "reports",
+      "badge": "مختارات دون اتصال · 7 مواضع",
+      "edition": "مختارات من «كتاب تفسير القرآن»، ويكي مصدر العربية، المراجعة 21928؛ أرقام الأحاديث وفق الترقيم الشائع",
+      "url": "https://ar.wikisource.org/w/index.php?oldid=21928",
+      "credit": "مساهمو ويكي مصدر العربية",
+      "creditGroup": "wikisource",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "license": "CC BY-SA 4.0 · Arabic Wikisource contributors; selected passages, whitespace normalized and local cross-reference markers removed.",
+      "scope": "اختيار يدوي لسبعة مواضع فقط؛ ليس فهرسًا كاملًا للكتاب ولا يدلّ غياب نص على أنه غير موجود في الكتاب."
+    },
+    {
+      "id": "saeed-mansur",
+      "title": "التفسير من سنن سعيد بن منصور",
+      "kind": "reports",
+      "manual": true,
+      "badge": "إحالات فقط · متن غير مضمّن",
+      "edition": "دار الصميعي، تحقيق سعد بن عبد الله آل حميد، الطبعة الأولى؛ مواضع منتقاة حسب أرقام الأجزاء والصفحات والأحاديث في النسخة المفهرسة",
+      "url": "https://quranpedia.net/book/1385",
+      "reference": {
+        "url": "https://quranpedia.net/book/1385",
+        "indices": {},
+        "lessons": {
+          "2": [
+            [
+              255,
+              255,
+              "https://www.islamweb.net/ar/library/content/1004/408/",
+              "باب آية الكرسي",
+              "ج 3، ص 955، يبدأ بالأثر 427"
+            ]
+          ],
+          "5": [
+            [
+              2,
+              2,
+              "https://www.islamweb.net/ar/library/content/1004/686/",
+              "باب تفسير سورة المائدة",
+              "ج 4، ص 1435 إلى 1437، يبدأ بالأثر 711"
+            ],
+            [
+              6,
+              6,
+              "https://www.islamweb.net/ar/library/content/1004/692/",
+              "باب مسح الرأس والرجلين",
+              "ج 4، ص 1444، يبدأ بالأثر 717"
+            ],
+            [
+              25,
+              25,
+              "https://www.islamweb.net/ar/library/content/1004/702/",
+              "ما جاء في قوله «رب إني لا أملك إلا نفسي وأخي»",
+              "ج 4، ص 1453، يبدأ بالأثر 727"
+            ],
+            [
+              32,
+              32,
+              "https://www.islamweb.net/ar/library/content/1004/703/",
+              "ما جاء في قوله «من أجل ذلك كتبنا على بني إسرائيل»",
+              "ج 4، ص 1454، يبدأ بالأثر 728"
+            ],
+            [
+              33,
+              33,
+              "https://www.islamweb.net/ar/library/content/1004/704/",
+              "ما جاء في قوله «إنما جزاء الذين يحاربون الله ورسوله»",
+              "ج 4، ص 1455 إلى 1460، يبدأ بالأثر 729"
+            ],
+            [
+              42,
+              42,
+              "https://www.islamweb.net/ar/library/content/1004/711/",
+              "ما جاء في قوله «سماعون للكذب أكالون للسحت»",
+              "ج 4"
+            ]
+          ]
+        },
+        "note": "تُعرض المواضع المتحقّقة فقط. لا يُستنتج من غياب إحالة أن الكتاب لا يفسّر الآية."
+      }
     }
   ],
   "quranNotice": "PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK\n Tanzil Quran Text (Uthmani, Version 1.1)\n Copyright (C) 2007-2026 Tanzil Project\n License: Creative Commons Attribution 3.0\n This copy of the Quran text is carefully produced, highly \n verified and continuously monitored by a group of specialists \n at Tanzil Project.\n TERMS OF USE:\n - Permission is granted to copy and distribute verbatim copies \n   of this text, but CHANGING IT IS NOT ALLOWED.\n - This Quran text can be used in any website or application, \n   provided that its source (Tanzil Project) is clearly indicated, \n   and a link is made to tanzil.net to enable users to keep\n   track of changes.\n - This copyright notice shall be included in all verbatim copies \n   of the text, and shall be reproduced appropriately in all files \n   derived from or containing substantial portion of this text.\n Please check updates at: http://tanzil.net/updates/",
@@ -14863,9 +14976,19 @@
       "owner": "نصوص الإمام الشافعي؛ الطبعة المطبوعة للنسخة المفهرسة غير مصرّح بها.",
       "source": "https://quranpedia.net/book/27767",
       "terms": "https://api.quranpedia.net/dumps/LICENSE.md"
+    },
+    "saeed-mansur": {
+      "owner": "الطبعة: دار الصميعي، تحقيق سعد بن عبد الله آل حميد؛ عارض النص الرقمي: إسلام ويب.",
+      "status": "مواضع قراءة متحققة؛ إذن إعادة توزيع نص الطبعة الحديثة أو نسخة إسلام ويب غير متحقق.",
+      "source": "https://quranpedia.net/book/1385",
+      "other": "https://www.islamweb.net/ar/library/content/1004/703/",
+      "otherLabel": "مثال: المائدة 32",
+      "terms": "https://www.islamweb.net/ar/article/226933/",
+      "contact": "https://www.islamweb.net/ar/index.php?page=contactus",
+      "ask": "تحقّق من حق إعادة استعمال متن النسخة الرقمية، ونشر المقتطفات منفصلةً عن مقدّمة المحقّق وحواشيه."
     }
   },
-  "releaseVersion": "v1.3.0",
+  "releaseVersion": "v1.4.0",
   "supplementProvenance": {
     "ath-thawri": {
       "sha256": "60cfe99ca65e57230cb32f05684021c1e2d439ca1cdf33408fe5b648d9d2233c",

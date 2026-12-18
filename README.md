@@ -1,40 +1,27 @@
-# Tafsir Atlas · أطلس التفسير
+# Mawrid | مورد
 
-Collect Qur’an verses, English translations, and passages from Arabic tafsir for a selected range. Export a TXT file or save a searchable PDF. Atlas assembles sources rather than generating commentary.
+Collect translations of the meanings of Qur’an verses, Arabic tafsir, and related reports in one document. The app runs offline in your browser and preserves the wording of the sources.
 
-## Use
+## Open and use
 
-Extract the release ZIP and open **Tafsir Atlas.html**. Choose the sūrah, first and last āyah, and sources. Select **جهّز الملف**, then **تنزيل TXT** or **حفظ PDF**.
+Extract **Mawrid_v1.4.0.zip** and open **Mawrid.html** in a current Edge, Chrome, or Firefox. Choose a sūrah and range, select the sources, then choose **اعرض المعاينة**. Copy the text, download TXT, or choose PDF and save it from your browser’s print dialog. Preview shows an excerpt; the file includes all available text for your range. A gap only means that the selected copy does not provide text for that verse.
 
-The export groups **English translations of the verses** before Arabic tafsir. Saheeh International is included in the offline release. The Abdel Haleem slot identifies the Oxford edition; supply an authorised local copy for the text. Those are the only two translation choices. A link or a gap is not a claim that text is included.
+Saheeh International and the joint al-Hilali and Muhsin Khan translation are both included and selectable, with their original footnotes. Translations are kept apart from Arabic tafsir. Choose **أدرج نصّ الآيات بالعربية أيضًا** if you also want the Arabic verses. It is off initially. The TXT and PDF contain the text, verse numbers, useful locators, and brief required credits. Under **بيانات المصادر**, save a separate file with edition details, source links, and permissions. See [Source notes](docs/sources.md).
 
-Under **فتح ملفات محلية**, choose the source and download the sample format. Tafsir accepts āyah-range JSON; a translation can use verse-numbered JSON or UTF‑8 lines with sūrah:āyah, a TAB, then the text (or sūrah|āyah|text). Include the edition. Imports stay on your browser when it permits local storage. To move folders or computers, save and restore a backup under **الإعدادات والتحديثات**. Backups contain any imported text; do not share them without permission. The older Source Pack v1.1 only kept imports for the open session, so re-open your original files once when moving from v1.1. A v1.2 third-slot file survives in the backup, but is hidden from the translation choices and excluded from exports.
+## Add your own passages
 
-## Add text or a recording transcript
+Use **نصّ تفسير +** to paste a passage, or **تفريغ تسجيل +** to open an SRT, VTT, or TXT file or paste a transcript. The active range is prefilled and editable. If the written passage only partly overlaps the selection, the app retains the whole passage and marks the overlap. Choose a name under **اسم المجموعة** to keep separate projects for the same verses. You can edit, exclude, or remove a saved passage.
 
-Under **إضافات الحزمة**, choose **أضف نصّ تفسير** and paste the passage. The current āyahs are already selected; you can change the range and optionally add the author and source. You can preview, edit, exclude, or remove it. Different names let you keep separate projects for the same āyahs. Text appears unchanged when its range overlaps the current selection in that project; it is identified as a locally added passage rather than verified text from a published edition.
+Original caption timing is retained and can link to the optional YouTube video in the PDF. An automatic caption is not an authoritative written source. The app does not download videos, upload recordings, or contact a transcription service. For a lawful local transcription workflow and caption availability, see [Recordings](docs/recordings.md).
 
-Choose **أضف تفريغ تسجيل** to paste a transcript or open SRT, VTT, or TXT from your device. Video text appears separately from written tafsir. Mark automatic captions as automatic; the timestamps link to the optional YouTube video, but are not assumed to match the start of any particular āyah. See [getting captions and offline transcription](docs/recordings.md). Atlas does not download videos or send recordings to a transcription service.
+Open **افتح نسخة من جهازك** to add a source edition by JSON or an English translation by verse-numbered JSON/TXT/TSV. The sample format is built into the import controls. References that do not include text are marked as such. Only import and share material you have permission to use.
 
-## Updates
+## Updating and preserving your files
 
-Checks are off by default. Use **تحقّق الآن** or opt in to checks on future launches. The app looks up stable release metadata from this repository and links to the verified release page. It does not download, replace, or execute an update. Private releases are not accessible to that lookup: [sign in and open Releases](https://github.com/Taim-7/tafsir-atlas/releases), then download and replace the HTML yourself. When the GitHub response includes a SHA-256 checksum, the app displays it; that is not a publisher signature. No token, book selection, or local file is sent.
+If you are moving from **Tafsir Atlas**, export a backup in the old version first. Open **Mawrid.html**, choose **الإعدادات**, and restore that backup. Local files are stored by your browser and may not follow a rename, folder move, or browser change without a backup. The two retired translation slots remain in restored backups if present, but are not displayed or exported. A backup can contain private notes and licensed text; do not share it indiscriminately.
 
-## Source-only checkout
+Update checks are off by default. An explicit check requests only the latest release metadata for the original GitHub repository, without sending your data or credentials. If GitHub doesn’t expose private release metadata, sign in and open the [release page](https://github.com/Taim-7/tafsir-atlas/releases) yourself. The app does not automatically download or install updates.
 
-This repository contains the app, source catalogue, notices, and synthetic tests. It does not contain corpus bytes, private imports, or sample PDFs. This repository's autogenerated ZIP is not the offline release.
+## Develop and test
 
-Build a clearly marked synthetic fixture with Python 3 and Node.js, then run the browser tests with Python Playwright and Chromium:
-~~~sh
-python3 tools/build.py --fixture --out /tmp/atlas-fixture.html
-python3 tests/check-atlas.py /tmp/atlas-fixture.html
-~~~
-
-For the offline release, use the reviewed prior Source Pack v1.1 ZIP and the two vetted classical supplements. Verify applicable licence terms and provider change notices before redistribution.
-~~~sh
-python3 tools/prepare_classical_supplements.py --upstream ./approved-downloads --out ./reviewed-supplements
-python3 tools/build.py --from-licensed-base ./licensed-prior-release.zip --supplements ./reviewed-supplements --out 'Tafsir Atlas.html'
-~~~
-Preparation expects the two official dump files listed under [Source notes](docs/sources.md), their manifest.json, and the provider's change response saved as changes.json. The builder locks the previous archive, each inherited payload and both verified supplements. Upstream changes require a new review rather than changing the offline edition automatically.
-
-See [Source notes](docs/sources.md) and [licences and attribution notices](notices/). Research and development were assisted by AI.
+The repository holds the application code, source catalogue, notices, and tests. It does not contain complete upstream books, imported files, or the assembled HTML. Build test fixtures with `python tools/build.py --fixture --out /path/to/mawrid-fixture.html`. The real build uses separately obtained licensed inputs, verified with `src/data-lock.json`; see [Source notes](docs/sources.md) for exact preparation. `SOURCE-MANIFEST.sha256` verifies this source snapshot. Build requires Python 3.11+ and Node.js. Preparing additions requires lxml. Browser tests require Python Playwright and Chromium.
