@@ -57,6 +57,11 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
     if has_zamanin:
        known[zamanin]=source(root,cfg,zamanin,5)
        assert all(not any(a<=n<=b for a,b,*_ in known[zamanin]) for n in (36,39,40))
+    new_sources={'tabari-quranpedia': (29,40), 'makki': (35,37)}
+    for key, holes in new_sources.items():
+       if key in cfg['assets']:
+          known[key]=source(root,cfg,key,5)
+          assert all(not any(a<=n<=b for a,b,*_ in known[key]) for n in holes)
     known_lex=next(r for r in known['ibn-qutaybah'] if r[0] <= 32 <= r[1])
     handler=lambda *a,**kw:Site(*a,directory=str(root),**kw)
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
@@ -129,6 +134,10 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         if has_zamanin:
            assert el('#preview [data-source='+zamanin+'] .text-block').all_text_contents()==[entry(zamanin,n)[2] for n in (32,33)]
            assert el('#preview [data-source='+zamanin+'] .source-locator span').all_text_contents()==[entry(zamanin,n)[3] for n in (32,33)]
+        for key in new_sources:
+           if key in known:
+              assert el('#preview [data-source='+key+'] .text-block').all_text_contents()==[entry(key,n)[2] for n in (32,33)]
+              assert el('#preview [data-source='+key+'] .source-locator span').all_text_contents()==[entry(key,n)[3] for n in (32,33)]
         assert el('#preview-ayahs .verse-body').first.text_content()==known['quran'][31]
         assert el('#preview [data-source=hilali-khan] li .translation-note').count()==sum(bool(entry('hilali-khan',i)[3]) for i in (32,33))
         assert el('#preview .rights-footer, #preview .source-publication, #download-manifest').count()==0
@@ -144,12 +153,17 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         assert copied.index('Tanzil Project') < copied.index(known['quran'][31])
         if has_zamanin:
            assert all(entry(zamanin,n)[2] in copied for n in (32,33))
+        for key in new_sources:
+           if key in known: assert all(entry(key,n)[2] in copied for n in (32,33))
         with page.expect_download() as wait:el('#download-text').click()
         down=wait.value
         assert down.suggested_filename.endswith('_32-33.txt')
         assert Path(down.path()).read_text(encoding='utf-8')==copied
         print('✓ All sources default on; single top dialog and identical clipboard/TXT without a references appendix',flush=True)
         el('#print').click();expect(el('html')).to_have_attribute('data-print-called','1')
+        for key in new_sources:
+           if key in known:
+              assert el('#print-document [data-source='+key+'] .text-block').all_text_contents()==[entry(key,n)[2] for n in (32,33)]
         assert el('#print-document [data-source=hilali-khan] li .translation-body p').first.text_content()==expected
         assert el('#print-document #print-ayahs .verse-body').first.text_content()==known['quran'][31]
         with tempfile.TemporaryDirectory(prefix='mawrid-proof-') as temp:
@@ -164,7 +178,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
          else:
            page.pdf(path=str(path),format='A4',prefer_css_page_size=True,print_background=True,tagged=True)
          pdf=PdfReader(path)
-         assert 1<=len(pdf.pages)<=12 and pdf.root_object.get('/StructTreeRoot')
+         assert 1<=len(pdf.pages)<=40 and pdf.root_object.get('/StructTreeRoot')
          printable=normalize(subprocess.run(['pdftotext','-raw',str(path),'-'],check=True,capture_output=True,text=True).stdout)
          assert normalize(expected).split('(')[0].strip()[:30] in printable
          assert 'Tanzil Project' in printable and 'QuranEnc.com' in printable
@@ -187,6 +201,15 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
              assert el('#preview').is_hidden()
            el('#select-'+zamanin).uncheck()
            print('✓ Ibn Abī Zamanīn: one exact edition; 5:32–33 text and printed locators; no fabricated 5:36, 39 or 40',flush=True)
+        for key,holes in new_sources.items():
+           if key not in known:continue
+           el('#select-'+key).check()
+           for n in holes:
+              el('#first').fill(str(n));el('#last').fill(str(n));el('#prepare').click()
+              expect(el('#status')).to_contain_text('لا نص للآيات المختارة')
+              assert el('#download-text').is_disabled()
+           el('#select-'+key).uncheck()
+           print('✓ '+key+' exact verse text, printed locators and omission of ambiguous or unfinished material',flush=True)
         page.reload(wait_until='networkidle')
         for source_id in (source['id'] for source in cfg['sources']): el('#select-'+source_id).uncheck()
         el('#select-nasai').check();el('#first').fill('32');el('#last').fill('33')
