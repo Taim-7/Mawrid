@@ -95,6 +95,36 @@
       "creditUrl": "https://quranpedia.net/",
       "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
       "rawSha256": "7169144a149eab09f5e7711dd4d05ffc13aba51216229b3530ac160748eabd19"
+    },
+    "tabari-quranpedia": {
+      "bytes": 2562903,
+      "sha256": "17ef1ad194931acc87554235dd6de8020f4747ff589f90a0e91a0da80c750bf4",
+      "preparedJsonSha256": "10d6364c704c7c703a0bafe57a1455216413ca38033ec836423e02f0cf46f7be",
+      "catalogueSha256": "793e9806bd403e860a4c3f012aa6ed9ce0ab8c206f322a4952cbda9629cc86c3",
+      "version": "Quranpedia.net book 4, 2026-08-10; current official manifest 2026-12-16; prepared heading-reviewed-1",
+      "source": "https://quranpedia.net/book/4",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Exact classical sections beginning at distinctive Qur’anic rubrics of the named al-Risalah edition. These are conservative verse-indexed excerpts, not a full edition. Modern footnotes, ambiguous routing and visibly unfinished page tails excluded. Source: Quranpedia.net (https://quranpedia.net/), 2026-08-10.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "ea7132febfe16c40247388ca37716aee05e1d320f6c470f70f784c2f2051b966"
+    },
+    "makki": {
+      "bytes": 832088,
+      "sha256": "ed3ad9fc12aa31a2b5d33e6a0759db40a803da9406e407d8dbb45b72c4e4f989",
+      "preparedJsonSha256": "292602dc2bd6ba3701b0804d497d4f66ba1f704e7c779f1a95436981881a54e5",
+      "catalogueSha256": "14cd4fbdf767f2f9c39a01a053514fb3eda2c064a8ed4b053e6fc1c931248b37",
+      "version": "Quranpedia.net book 367, 2026-08-10; current official manifest 2026-12-16; prepared heading-reviewed-1",
+      "source": "https://quranpedia.net/book/367",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Exact classical excerpts selected by real authorial headings and checked verse openings. The concordance sometimes routes groups of pages to multiple verses; this build does not expose those groups as single-verse material. Uses the publisher’s continuous page sequence, not an assumed physical volume. Source: Quranpedia.net (https://quranpedia.net/), 2026-08-10.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "431bb86d5228d6a6508a6032d52714962a6f9544ee297c092b879c36da103458"
     }
   },
   "review": [
@@ -113,6 +143,34 @@
       ],
       "reason": "The input row at 5:36 starts with 5:37. No matched address rows exist at 5:39 or 5:40. These are edition coverage gaps, not statements about the author's printed book.",
       "verification": "4,784 accepted logical verse/locator records checked for address/order; 18 entries in 5:20–40 independently compared against the underlying witness. No modern footnotes or ambiguous ranges."
+    },
+    {
+      "id": "tabari-quranpedia",
+      "summary": "Added the exact reviewed classical text of al-Ṭabarī from Quranpedia book 4.",
+      "accepted": 2839,
+      "checked": [
+        "5:20–28, 5:30–39"
+      ],
+      "omitted": [
+        "5:29",
+        "5:40"
+      ],
+      "reason": "The former route has no uniquely verified verse boundary; the last has an unfinished body tail.",
+      "verification": "Arabic wording and printed locators retained from the reviewed witness; only reliably anchored passages with complete stopping points are packaged, not the entire edition."
+    },
+    {
+      "id": "makki",
+      "summary": "Added the exact reviewed classical text of Makkī ibn Abī Ṭālib from Quranpedia book 367.",
+      "accepted": 2191,
+      "checked": [
+        "5:20–34, 5:36, 5:38–40"
+      ],
+      "omitted": [
+        "5:35",
+        "5:37"
+      ],
+      "reason": "The former route contains only a heading; the latter lacks a separately verified verse heading.",
+      "verification": "Arabic wording and printed locators retained from the reviewed witness; only reliably anchored passages with complete stopping points are packaged, not the entire edition."
     }
   ]
 }

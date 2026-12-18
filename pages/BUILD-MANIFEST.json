@@ -60,6 +60,30 @@
       "size": 147278,
       "sha256": "66c54eacc1a1a7b638bc32eac2431e87254548be5f220897f42b5c708f85b060"
     },
+    "assets/data-makki.ed3ad9fc12aa.000.bin": {
+      "size": 150000,
+      "sha256": "7c9469231cbe252abfe4a7e7515963e92d1a1c2373c5a06e0517772cf5a5feee"
+    },
+    "assets/data-makki.ed3ad9fc12aa.001.bin": {
+      "size": 150000,
+      "sha256": "09cda8c26a9828c9c93b838589b30e20359f7a5807aa560b789634d00717c14d"
+    },
+    "assets/data-makki.ed3ad9fc12aa.002.bin": {
+      "size": 150000,
+      "sha256": "f3728fd6832595499bd639ceaf457d41e0edebb5cdcc29a7070d7ab21810cd72"
+    },
+    "assets/data-makki.ed3ad9fc12aa.003.bin": {
+      "size": 150000,
+      "sha256": "3e04185e5dfe706507b282894ed401bb7c598a3c5f111ee31e26e2d1a67a9b3e"
+    },
+    "assets/data-makki.ed3ad9fc12aa.004.bin": {
+      "size": 150000,
+      "sha256": "24d7461f0f7fa541a42e294a2f95a3e6b42a12cbce284d98b092a9183f540d0b"
+    },
+    "assets/data-makki.ed3ad9fc12aa.005.bin": {
+      "size": 82088,
+      "sha256": "2ad36c99f89481d350d766e64c000b4b93af95f11ad3bcb169ea58825b1911f4"
+    },
     "assets/data-mujahid.45d73f7e6e7e.000.bin": {
       "size": 145197,
       "sha256": "45d73f7e6e7ee50bf1bcdf7e0ee42e0f5907d488cc3fa757944972f507492464"
@@ -124,6 +148,78 @@
       "size": 127602,
       "sha256": "72d7a7acd9b71650de2955855e98dbd6db58540e0f79412e761707149e8c6608"
     },
+    "assets/data-tabari-quranpedia.17ef1ad19493.000.bin": {
+      "size": 150000,
+      "sha256": "aee376e069185c7baede96e7183546e6fb51542961cd4b98160c95990ff8b68c"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.001.bin": {
+      "size": 150000,
+      "sha256": "1139bc88b89d486fc83d9712c9ff9f7e660ba345924c826afd519eb24f4bc997"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.002.bin": {
+      "size": 150000,
+      "sha256": "e0f78862a875f0ec7e55c194814635a41da4339e12c9ae2448654f8c86cf2ec9"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.003.bin": {
+      "size": 150000,
+      "sha256": "4e3fa7cfa732bb356569b3ba55a6287064467e27d71c8a7092b4ee5ce556f8f4"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.004.bin": {
+      "size": 150000,
+      "sha256": "5988eac6eb9261d5b3a4489be314b1e4d12c2e6f4a818474cc5cfcacf798322a"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.005.bin": {
+      "size": 150000,
+      "sha256": "d93b95788139c28494d0401d0965320ccd4c81c00fa24b2c824acfe2fc887925"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.006.bin": {
+      "size": 150000,
+      "sha256": "c43c4572a426c944e321d3e5724edc9d4d637ffeee557789c4b3cdb9b7d14563"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.007.bin": {
+      "size": 150000,
+      "sha256": "97d7a9052ffda4d09f69b2c0c3e79cb932a392ead270f8954fa63067c9bffc52"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.008.bin": {
+      "size": 150000,
+      "sha256": "adacd14e95897608356a99ac35ef3956f63af62cc8baa642b001b2e5dcb8b680"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.009.bin": {
+      "size": 150000,
+      "sha256": "742891ebef50051900819fe207c09f04b44918f77838bf98518fe0e983a1df6f"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.010.bin": {
+      "size": 150000,
+      "sha256": "5f389a2e44de8e3e8ae94de75b3eee545895f820c966f37b690a4b89b08c1ea4"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.011.bin": {
+      "size": 150000,
+      "sha256": "0cebb3dd84ae7e500cc0caf2a47d77ed2462a23df8bf6e89a5de8e848eb48efc"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.012.bin": {
+      "size": 150000,
+      "sha256": "0f3b618156b61030cc0c4b825dd911213daa3321d3b15456c4d280a6622aaf03"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.013.bin": {
+      "size": 150000,
+      "sha256": "883c76bad2dbff68ac2cb636dd7fdeeaae538a7383dae9cd59c1b62b08427e14"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.014.bin": {
+      "size": 150000,
+      "sha256": "285eaa803bcdac31b2e3b9b061c36aff0c776f4d3a0a0c98f631d14598868339"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.015.bin": {
+      "size": 150000,
+      "sha256": "7cee7633ad9e01ac595c76319c34aa1d7a54cdce0422a03039b80d819ac05331"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.016.bin": {
+      "size": 150000,
+      "sha256": "8ef4c7dbf554d24873e5a4945990b048bf8b5470914ecda347ec823ef84bae91"
+    },
+    "assets/data-tabari-quranpedia.17ef1ad19493.017.bin": {
+      "size": 12903,
+      "sha256": "7deac9c98f09418a3e248e7bf49d28a9eb042ced964207ce57c0c093e264ac73"
+    },
     "assets/decode-worker.8763a903d6fc.js": {
       "size": 1385,
       "sha256": "8763a903d6fc3f8d005af3394ba467d417d02b374f9ba2268bc6fa275702e959"
@@ -137,12 +233,12 @@
       "sha256": "5379308b84231200d596fcf9b36cb666b8ffab29ac610933aca9c8efa535d9bd"
     },
     "data-sources.json": {
-      "size": 6015,
-      "sha256": "4e358eafd0201f8040b0317b8d26c038dc5f7c90e6d417589265dd10f6a5e1b8"
+      "size": 9622,
+      "sha256": "4834d0d332389df46abbc54565ed83af96217c8d35030fc53d74af4c39ec240a"
     },
     "index.html": {
-      "size": 29960,
-      "sha256": "685952e5a91ba71b6bc8e8c1a189d8acc539f1ad81930151d0016aee803e9897"
+      "size": 35951,
+      "sha256": "db49bc40f0270773fa341478899f82089f2f1d9a5937ab63cfead19226dfcdcf"
     },
     "notices/Brotli-decoder-LICENSE.txt": {
       "size": 1084,
@@ -157,8 +253,8 @@
       "sha256": "766a3dafbff594e88a6f1abdc48f021b17083bd8a8bf0c9e0ebf335fac94c724"
     },
     "source-notes.md": {
-      "size": 3973,
-      "sha256": "bbcf83124bc44cee3effdff733f517ec1150cee5aa9389425fe22fa1289d9dc1"
+      "size": 5969,
+      "sha256": "8b627bd267d1073b3c11c99204c1e3746b6e7dbfebae06976748a86394370a5f"
     }
   }
 }
