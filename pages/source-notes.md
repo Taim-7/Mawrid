@@ -32,7 +32,7 @@ Arabic wording and printed locators retained from the reviewed witness; only rel
 
 ## Review note
 
-Added the exact reviewed classical text of Makkī ibn Abī Ṭālib from Quranpedia book 367.
+Added the exact reviewed classical text of Makki ibn Abī Ṭālib from Quranpedia book 367.
 
 Admitted verses: 2,191. Includes 5:20–34, 5:36, 5:38–40; omits 5:35, 5:37. The former route contains only a heading; the latter lacks a separately verified verse heading.
 Arabic wording and printed locators retained from the reviewed witness; only reliably anchored passages with complete stopping points are packaged, not the entire edition.

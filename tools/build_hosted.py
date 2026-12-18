@@ -142,6 +142,7 @@ def build(payload_html, source, output, policy, supplements):
         raise ValueError("Unexpected font count in approved template.")
     css += "\n#range-help{margin-top:.36rem}.clipboard-helper{position:fixed;inset-block-start:0;opacity:0;pointer-events:none}\n#site-notices{padding-block:.4rem}.app-foot a{margin-inline:.4rem}\n"
     css += '\n#settings{max-inline-size:min(42rem,calc(100vw - 2rem));max-block-size:min(85vh,50rem);overflow:auto;color:var(--ink,#192522);background:var(--paper,#fffdf7);border:1px solid var(--line,#cabfa9);border-radius:1rem;padding:clamp(1rem,3vw,2rem)}\n#settings::backdrop{background:#0f241ec0}.license-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.license-header h2{margin:0}.source-publication{margin:0 0 .65rem}.source-publication a{color:inherit}\n@media print{#settings{display:none!important}}\n'
+    css += "\n" + (ROOT/"src/hosted-export.css").read_text(encoding="utf-8")
     style_path=immutable("style","css",css.encode())
     decoder_path=immutable("decoder","js",source["src/brotli-decoder.min.js"])
     worker=(ROOT/"src/hosted-decode-worker.js").read_bytes()
@@ -163,6 +164,9 @@ def build(payload_html, source, output, policy, supplements):
     template=replace(template,r'<meta http-equiv="Content-Security-Policy"[^>]*>',
       """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">""")
+    template=replace(template, r'<p class="small muted" id="pdf-help">.*?</p>',
+      '''<p class="small muted" id="pdf-help"><label class="pdf-margins"><input type="checkbox" id="pdf-min-margins" title="تبقى مسافة صغيرة لحماية أطراف الحروف"> أقلّ هوامش</label>
+ <span>لحفظ PDF، اختر «حفظ بتنسيق PDF» في نافذة الطباعة.</span></p>''')
     template=template.replace("يعمل دون اتصال","نسخة الويب")
     template=template.replace('id="settings-jump">الإعدادات','id="settings-jump">المصادر والتراخيص')
     template=template.replace('aria-label="تجهيز الملف وإضافة نصوصك"','aria-label="تجهيز الملف"')
