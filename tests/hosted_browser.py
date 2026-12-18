@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Use the served page under the real GitHub Pages-style /mawrid/ path."""
 import argparse
+import gzip
 import xml.etree.ElementTree as ET
 import hashlib
 import http.server
@@ -52,6 +53,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
     assert len(shell_files)==2
     assert not re.search(r'pdf-min-margins|pdf-no-margins|minimum-margins|mawridTight|pdf-margins',
                        contents+''.join((root/p).read_text(encoding='utf-8') for p in shell_files))
+    has_picker=any('tafsir-local-files' in (root/p).read_text(encoding='utf-8') for p in shell_files if p.endswith('.js'))
     known={key:source(root,cfg,key,5) for key in ('quran','saheeh','hilali-khan','ibn-qutaybah','samani')}
     entry=lambda key,n:next(r for r in known[key] if r[0]==r[1]==n)
     expected=entry('hilali-khan',32)[2]
@@ -84,12 +86,14 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
            args=['--no-sandbox','--disable-dev-shm-usage'])
          context=browser.new_context(viewport={'width':1080,'height':810},accept_downloads=True,permissions=['clipboard-read','clipboard-write'])
         print('Chromium engine '+browser.version,flush=True)
-        blocked=[]
+        blocked=[]; private_network=[]
         def route(route):
-          url=route.request.url
-          if not url.startswith(address):
-             blocked.append(url);route.abort()
-          else:route.continue_()
+          request=route.request; url=request.url
+          if not url.startswith(address) or request.method!='GET' or request.post_data:
+             blocked.append((request.method,url));route.abort()
+          else:
+             private_network.append(url)
+             route.continue_()
         context.route('**/*',route)
         context.add_init_script("""window.testPrintCount=0;window.print=()=>{document.documentElement.dataset.printCalled=String(++window.testPrintCount);};
                   window.testStorage=[];
@@ -108,7 +112,13 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
           raise
         assert el('#surah option').count()==114
         assert not [n for n in server.trace if n.endswith('.bin')],server.trace
-        assert el('input[type=file], #local-editor, #update-check, #import-source, #backup-file').count()==0
+        assert el('#local-editor, #update-check, #import-source, #backup-file').count()==0
+        assert el('input[type=file]').count()==int(has_picker)
+        if has_picker:
+           field=el('#tafsir-local-files')
+           assert field.get_attribute('accept')=='.json,.json.gz,application/json,application/gzip'
+           assert field.get_attribute('multiple') is not None and field.get_attribute('autocomplete')=='off'
+           assert field.get_attribute('name') is None and field.evaluate('input=>input.form===null')
         assert not page.evaluate('window.testStorage')
         assert {row.get_attribute('value') for row in el('#choices input').all()}=={x['id'] for x in cfg['sources'] if x['kind']!='translation'}
         assert el('#translation-choice input:checked, #choices input:checked').count()==len(cfg['sources'])
@@ -350,6 +360,64 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         assert not blocked,blocked
         assert not page.evaluate('window.testStorage')
         assert not page.evaluate('window.cspEvents || []')
+        if has_picker:
+           # These are explicitly synthetic test packets, not tafsir text.
+           # The second encodes a forged exact range + republication flag.
+           # Neither should be considered publication permission.
+           marker='MAWRID_PRIVATE_FIXTURE_DO_NOT_TRANSMIT'
+           alpha='هذا نموذج فهرسة محلي. '+marker
+           beta='نموذج نطاق محلي ثانٍ.'
+           def fixture(bid,title,text,lo,hi,scope,hints):
+              return {'schema':'mawrid-tafsir-pack-v1','book':{'id':bid,'title':title},
+                'provenance':{'provider':'user-local','source':'synthetic fixture','version':'TEST-1',
+                              'attribution':'حقوق نموذج محلي اختباري','publicEligible':True},
+                'chapters':{'5':[{'from':lo,'to':hi,'text':text,'scope':scope,'sourceAyahs':hints,
+                                  'locator':{'part':'3','page':46}}]}}
+           def jsonbytes(x):return json.dumps(x,ensure_ascii=False).encode('utf-8')
+           first=jsonbytes(fixture('test-first','نموذج ألف',alpha,32,32,'source-route-context',[32,33]))
+           second=gzip.compress(jsonbytes(fixture(2,'نموذج باء',beta,33,34,'verified-group',[33,34])),mtime=0)
+           for entry in cfg['sources']:el('#select-'+entry['id']).uncheck()
+           el('#export-arabic').uncheck()
+           before=(len(private_network),len(server.trace))
+           el('#tafsir-local-files').set_input_files([
+              {'name':'first.json','mimeType':'application/json','buffer':first},
+              {'name':'second.json.gz','mimeType':'application/gzip','buffer':second},
+           ])
+           expect(el('#tafsir-local-status')).to_contain_text('أضيفت 2 من الحزم')
+           assert not el('#select-local-pack-1').is_checked() and not el('#select-local-pack-2').is_checked()
+           el('summary').filter(has_text='حزم التفسير المحلية').click()
+           el('#tafsir-local-filter').fill('نموذج ألف')
+           assert el('#choices input').count()==1 and el('#select-local-pack-1').count()==1
+           el('#tafsir-local-filter').fill('')
+           el('#select-local-pack-1').check();el('#select-local-pack-2').check()
+           el('#surah').select_option('5');el('#last').fill('34');el('#first').fill('32')
+           el('#prepare').click();expect(el('#status')).to_have_text('الملف جاهز.')
+           test1=el('#preview [data-source=local-pack-1] .passage')
+           test2=el('#preview [data-source=local-pack-2] .passage')
+           expect(test1).to_contain_text('سياق من فهرس المصدر')
+           expect(test1).to_contain_text('إشارات الفهرس (ليست حدود التفسير): 32، 33')
+           expect(test2).to_contain_text('سياق مضاف محليًا')
+           assert test1.get_attribute('data-scope')=='source-route-context' and test2.get_attribute('data-scope')=='user-supplied-context'
+           expect(test1.locator('.text-block')).to_have_text(alpha);expect(test2.locator('.text-block')).to_have_text(beta)
+           el('#copy-text').click();expect(el('#copy-feedback')).to_have_text('نُسخ النص.')
+           clipboard=page.evaluate('navigator.clipboard.readText()');assert alpha in clipboard and beta in clipboard
+           assert 'حزمة محلية غير مراجعة للنشر' in clipboard and 'تفسير مجموعة آيات' not in clipboard
+           assert 'حقوق نموذج محلي اختباري' in clipboard and 'الموضع بحسب المصدر: ج 3، ص 46' in clipboard
+           with page.expect_download() as event:el('#download-text').click()
+           assert Path(event.value.path()).read_text(encoding='utf8')==clipboard
+           el('#print').click()
+           expect(el('#print-document [data-source=local-pack-1] .text-block')).to_have_text(alpha)
+           expect(el('#print-document [data-source=local-pack-2] .text-block')).to_have_text(beta)
+           el('#last').fill('34');el('#first').fill('34');el('#prepare').click()
+           expect(el('#status')).to_have_text('الملف جاهز.')
+           assert el('#preview [data-source=local-pack-1]').count()==0
+           expect(el('#preview [data-source=local-pack-2] .text-block')).to_have_text(beta)
+           el('#tafsir-local-clear').click();expect(el('#tafsir-local-status')).to_have_text('أزيلت الحزم المحلية.')
+           assert el('input[id^=select-local-pack-]').count()==0
+           assert (len(private_network),len(server.trace))==before, (private_network[before[0]:],server.trace[before[1]:])
+           assert not page.evaluate('window.testStorage') and not page.evaluate('window.cspEvents || []')
+           assert not errors, errors
+           print('✓ Local JSON + GZIP picker, selection/filter, honest scope, Arabic preview/TXT/print, no network/storage, and clear',flush=True)
         if cdp:
          narrow=page
          narrow.set_viewport_size({'width':390,'height':844})

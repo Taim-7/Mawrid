@@ -1,9 +1,136 @@
 'use strict';
+'use strict';
+const MawridPacks=(()=>{
+const schema='mawrid-tafsir-pack-v1', maxFile=96*1024*1024,maxBytes=176*1024*1024,maxSources=8;
+const locale=new Map([['source-route-context','سياق من فهرس المصدر'],['user-supplied-context','سياق مضاف محليًا'],['print-context','سياق من الطبعة المطبوعة'],['verified-group','تفسير مجموعة آيات'],['verified-verse','تفسير الآية']]);
+const flags=new Map([['verse-title-only','عنوان الآية فقط'],['reference-only','إحالة فقط'],['source-repeat-or-cross-reference','تكرار أو إحالة في المصدر'],['no-print-locator','لا يوجد موضع مطبوع'],['source-hints-unverified','إشارات الآيات غير مؤكدة']]);
+const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const str=(x,n=300)=>typeof x==='string'?x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n):'';
+const https=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+const inRange=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+function normalize(pack,counts,{publicReview=null}={}){
+ if(!record(pack)||pack.schema!==schema||!record(pack.book)||!record(pack.provenance)||!record(pack.chapters))throw new Error('صيغة حزمة التفسير غير معروفة.');
+ const b=pack.book,p=pack.provenance, local=!publicReview;
+ const title=str(b.title), bookId=(Number.isSafeInteger(b.id)&&b.id>0?String(b.id):str(b.id)), version=str(p.version,80);
+ if(!title||!bookId||!version)throw new Error('اسم التفسير أو إصدار الحزمة مفقود.');
+ const meta={id:publicReview?.id||'', title, edition:str(b.edition), kind:'tafsir', packLocal:local, packOptIn:true, creditGroup:'portable-pack',
+  credit:str(p.attribution)||[str(p.provider)||'ملف محلي',version,title].join(' · '),
+  url:https(p.sourceBook)||https(p.source), licenseUrl:local?'':https(publicReview.licenseUrl),
+  scope:local?'ملف محلي؛ لم تُراجَع الطبعة أو حقوق النشر.':'طبعة وحقوق مراجعة لهذه الحزمة.'};
+ if(publicReview){
+  if(str(publicReview.title)!==title||!meta.licenseUrl||!https(publicReview.citation)||!str(publicReview.attribution))
+   throw new Error('بيانات الإذن المستقل لا تطابق الحزمة.');
+  meta.credit=str(publicReview.attribution);meta.url=https(publicReview.citation);
+  if(publicReview.edition)meta.edition=str(publicReview.edition);
+ }
+ const chapters=Object.create(null);let added=0;
+ for(const [key,entries] of Object.entries(pack.chapters)){
+  const s=Number(key), count=counts.get(s);
+  if(String(s)!==key||!count||!Array.isArray(entries))throw new Error('ترقيم السور في الحزمة غير صالح.');
+  if(entries.length>8000)throw new Error('الحزمة تحتوي على مقاطع كثيرة جدًا في سورة واحدة.');
+  const out=[];
+  for(const x of entries){
+   if(!record(x)||!inRange(x.from,1,count)||!inRange(x.to,x.from,count)||!locale.has(x.scope)||
+     typeof x.text!=='string'||!x.text.trim()||x.text.length>350000||!Array.isArray(x.sourceAyahs)||
+     x.sourceAyahs.length>count||x.sourceAyahs.some(a=>!inRange(a,1,count)))throw new Error('نص أو نطاق غير صالح في السورة '+s+'.');
+   // Upstream marks these as known incorrect routes (e.g., book preliminaries
+   // erroneously attached to al-Nās). They stay in the pack for audit only.
+   if(x.scope==='source-route-context'&&Array.isArray(x.flags)&&x.flags.includes('misrouted-source'))continue;
+   let scope=x.scope;
+   if(scope==='verified-verse'||scope==='verified-group'){
+    if(scope==='verified-verse'&&x.from!==x.to||scope==='verified-group'&&x.from===x.to)throw new Error('حدود غير صالحة لمقطع التفسير.');
+    if(local||!publicReview.scopes?.includes(scope))scope='user-supplied-context';
+   }
+   const loc=record(x.locator)?x.locator:null;
+   // These are supplied labels, not a certification that the quoted page was checked.
+   const locator=loc?(str(loc.label)||[
+    loc.part!=null?'ج '+str(String(loc.part),40):'',
+    loc.page!=null?'ص '+str(String(loc.page),40):''
+   ].filter(Boolean).join('، ')):'';
+   out.push([x.from,x.to,x.text,locator,scope,[...new Set(x.sourceAyahs)].sort((a,b)=>a-b),Array.isArray(x.flags)?[...new Set(x.flags.slice(0,20).filter(f=>flags.has(f)))].map(f=>flags.get(f)):[]]);
+   if(++added>50000)throw new Error('الحزمة تتجاوز الحد الأقصى للمقاطع.');
+  }
+  if(out.length)chapters[key]=out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ }
+ if(!added)throw new Error('لا تحتوي الحزمة على نص تفسير.');
+ return {meta,chapters};
+}
+function qualifier(scope){return locale.get(scope);}
+function isGrouped(scope){return scope==='verified-group'||scope==='verified-verse';}
+return {schema,maxFile,maxBytes,maxSources,normalize,qualifier,isGrouped};
+})();
+if(typeof module==='object'&&module.exports)module.exports=MawridPacks;
+
 const $=id=>document.getElementById(id);
 const cfg=JSON.parse($('config').textContent);
 const sources=new Map(cfg.sources.map(s=>[s.id,s]));
+const portableLocal=new Map();
+let portableSeq=0, portableSize=0;
+const allSources=()=>sources.values();
+const portableSourceLabel=s=>s.title+(s.packLocal?' · محلي':'');
+async function readPortable(file,limit){
+ if(file.size>limit)throw new Error('يتجاوز الملف الحد الأقصى المسموح به.');
+ if(!/\.gz$/i.test(file.name||''))return {text:await file.text(),size:file.size};
+ if(typeof DecompressionStream!=='function')throw new Error('هذا المتصفح لا يدعم ضغط GZIP. استعمل نسخة JSON غير مضغوطة.');
+ const stream=file.stream().pipeThrough(new DecompressionStream('gzip')),reader=stream.getReader();
+ const decoder=new TextDecoder('utf-8',{fatal:true}), chunks=[];
+ let total=0;
+ try{
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   total+=value.byteLength;
+   if(total>limit)throw new Error('يتجاوز حجم الملف بعد فك الضغط الحد المسموح به.');
+   chunks.push(decoder.decode(value,{stream:true}));
+  }
+  chunks.push(decoder.decode());
+  return {text:chunks.join(''),size:total};
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+}
+function setupPortable(){
+ const area=node('details',null,'small'),trigger=node('summary','حزم التفسير المحلية');
+ const note=node('p','اختر ملفات حزم التفسير بصيغة JSON أو JSON.GZ. تبقى في هذه الصفحة فقط ولا تُرفع أو تُحفَظ. إغلاق الصفحة يزيلها.');
+ const pick=node('input');pick.type='file';pick.accept='.json,.json.gz,application/json,application/gzip';pick.multiple=true;pick.id='tafsir-local-files';pick.autocomplete='off';
+ const pickLabel=node('label','ملفات الحزم ');pickLabel.htmlFor=pick.id;pickLabel.append(pick);
+ const remove=node('button','إزالة الحزم المحلية');remove.type='button';remove.id='tafsir-local-clear';remove.disabled=true;
+ const status=node('p','');status.id='tafsir-local-status';status.setAttribute('role','status');
+ const filter=node('input');filter.type='search';filter.id='tafsir-local-filter';filter.placeholder='بحث في أسماء التفاسير';
+ const filterLabel=node('label','بحث ');filterLabel.htmlFor=filter.id;filterLabel.append(filter);filterLabel.hidden=true;
+ area.append(trigger,note,pickLabel,' ',remove,status,filterLabel);
+ $('form').before(area);
+ pick.addEventListener('change',async()=>{
+  pick.disabled=true;remove.disabled=true;
+  try{
+   const files=Array.from(pick.files||[]), errors=[];let ok=0;
+   const counts=new Map(cfg.surahs.map(s=>[s.number,s.count]));
+   if(files.length>MawridPacks.maxSources)throw new Error('اختر ثماني حزم أو أقل.');
+   for(const f of files){
+    if(portableLocal.size>=MawridPacks.maxSources||f.size>MawridPacks.maxFile||portableSize+f.size>MawridPacks.maxBytes){
+     errors.push('تجاوز الحد الأقصى للحزم أو حجم الملفات.');continue;
+    }
+    try{
+     const input=await readPortable(f,Math.min(MawridPacks.maxFile,MawridPacks.maxBytes-portableSize));
+     const pack=MawridPacks.normalize(JSON.parse(input.text),counts);
+     const id='local-pack-'+(++portableSeq);
+     pack.meta.id=id;portableSize+=input.size;portableLocal.set(id,pack.chapters);sources.set(id,pack.meta);ok++;
+    }catch(e){errors.push(e instanceof SyntaxError?'ملف JSON غير صالح.':e.message);}
+   }
+   filterLabel.hidden=portableLocal.size===0;
+   if(ok){paintSources();paintPermissions();invalidate();}
+   status.textContent=[ok?'أضيفت '+ok+' من الحزم. اختر ما تريد منها.':'',...new Set(errors)].filter(Boolean).join(' ');
+  }catch(e){status.textContent=e.message;}
+  finally{pick.value='';pick.disabled=false;remove.disabled=portableLocal.size===0;}
+ });
+ remove.addEventListener('click',()=>{
+  for(const id of portableLocal.keys()){sources.delete(id);marked.delete(id);}
+  portableLocal.clear();portableSize=0;filter.value='';filterLabel.hidden=true;remove.disabled=true;
+  paintSources();paintPermissions();invalidate();status.textContent='أزيلت الحزم المحلية.';
+ });
+ filter.addEventListener('input',paintSources);
+}
+
 const surahs=new Map(cfg.surahs.map(s=>[s.number,s]));
-const marked=new Set(cfg.sources.map(s=>s.id));
+const marked=new Set(cfg.sources.filter(s=>!s.packOptIn).map(s=>s.id));
 const cache=new Map();
 let current=null, rev=0, pending;
 const sourceActions=['copy-text','download-text','print'];
@@ -50,13 +177,17 @@ const sourceTitle=s=>s.id==='makki'?s.title.replace('مكّي','مكي'):s.title
 function makeChoice(s,parent){
  const label=node('label',null,'choice'), box=node('input');box.type='checkbox';box.value=s.id;box.checked=marked.has(s.id);box.id='select-'+s.id;
  box.addEventListener('change',()=>{box.checked?marked.add(s.id):marked.delete(s.id);invalidate();});
- const words=node('span',sourceTitle(s));if(isTranslation(s)){words.lang='en';words.dir='ltr';}
+ const words=node('span',s.packLocal?portableSourceLabel(s):sourceTitle(s));if(isTranslation(s)){words.lang='en';words.dir='ltr';}
  label.append(box,words);parent.append(label);
 }
 function paintSources(){
  const tafsir=$('choices'), translations=$('translation-choice');
  tafsir.replaceChildren();translations.replaceChildren();
- for(const s of cfg.sources)makeChoice(s,isTranslation(s)?translations:tafsir);
+ const query=($('tafsir-local-filter')?.value||'').trim().normalize('NFKC').toLocaleLowerCase();
+ for(const s of allSources()){
+  if(query&&!isTranslation(s)&&!s.title.normalize('NFKC').toLocaleLowerCase().includes(query))continue;
+  makeChoice(s,isTranslation(s)?translations:tafsir);
+ }
  paintSelection();
 }
 function paintSelection(){
@@ -96,6 +227,7 @@ async function checkedAsset(part,signal){
  return bytes;
 }
 async function fromPack(id,surah,signal){
+ if(portableLocal.has(id))return portableLocal.get(id)[surah]||[];
  const hit=cache.get(id);if(hit?.surah===surah)return hit.rows;
  if(!cleanId(id)||!Object.hasOwn(cfg.assets,id))throw new Error('البيانات غير متاحة لهذا المصدر.');
  if(typeof TextDecoder!=='function'||!globalThis.crypto?.subtle)
@@ -138,9 +270,9 @@ async function compose(s,first,last,arabic,keys,signal){
  }
  for(const id of keys){
   const source=sources.get(id), passes=[];
-  for(const [a,b,text,extra] of await fromPack(id,s.number,signal)){
+  for(const [a,b,text,extra,scope,hints,flags] of await fromPack(id,s.number,signal)){
    if(a>last||b<first)continue;
-   passes.push({a,b,text,locator:isTranslation(source)?'':extra||'',notes:isTranslation(source)?extra||'':''});
+   passes.push({a,b,text,locator:isTranslation(source)?'':extra||'',notes:isTranslation(source)?extra||'':'',scope:source.creditGroup==='portable-pack'?scope:null,hints,flags});
   }
   passes.sort((a,b)=>a.a-b.a||a.b-b.b);
   if(passes.length)found.push({source,passes});
@@ -160,13 +292,14 @@ function publicationCredit(source){
  // Creative Commons witnesses below, it does not require an export hyperlink.
  if(source.creditGroup==='quranenc')return {text:`${source.publisher} · QuranEnc.com · v${source.version}`,en:true};
  if(source.creditGroup==='wikisource')return {text:'ويكي مصدر العربية، مراجعة 21928 · مختارات بتنسيق منقّح · CC BY-SA 4.0',url:source.url,license:source.licenseUrl};
+ if(source.creditGroup==='portable-pack')return {text:source.credit+(source.packLocal?' · حزمة محلية غير مراجعة للنشر':''),url:source.url,license:source.licenseUrl};
  if(source.creditGroup==='tafsircenter')return {text:'مركز تفسير للدراسات القرآنية · مختارات · CC BY 4.0',url:'https://tafsir.net',license:'https://creativecommons.org/licenses/by/4.0/'};
  return null;
 }
 function creditText(source){
  const credit=publicationCredit(source);
  if(!credit)return '';
- return credit.text+(credit.license?' · '+credit.url+' · '+credit.license:'');
+ return credit.text+((credit.license||source.creditGroup==='portable-pack')&&credit.url?' · '+credit.url:'')+(credit.license?' · '+credit.license:'');
 }
 function appendPrintCredit(target,source){
  const credit=publicationCredit(source);if(!credit)return;
@@ -181,6 +314,10 @@ function appendPrintCredit(target,source){
 // be split or relabelled as though there were a separate comment for each verse.
 const noteHeading='Translation notes';
 function reference(r,p){return label(r.surah.number,p.a,p.b);}
+function packHeading(p){return MawridPacks.qualifier(p.scope)||'';}
+function packHints(p){return p.hints?.length?'إشارات الفهرس (ليست حدود التفسير): '+p.hints.join('، '):'';}
+function packFlags(p){return p.flags?.length?p.flags.join(' · '):'';}
+function packLocatorLabel(p){return p.scope&&!MawridPacks.isGrouped(p.scope)?'الموضع بحسب المصدر: ':'الموضع: ';}
 function asTxt(r){
  const lines=['# '+rangeTitle(r)];
  const heading=(level,title)=>lines.push('','#'.repeat(level)+' '+title);
@@ -206,8 +343,12 @@ function asTxt(r){
  for(const {source,passes} of r.commentaries){
   book(source,sourceTitle(source));
   for(const p of passes){
-   verse(reference(r,p));
-   if(p.locator)lines.push('الموضع: '+p.locator);
+   if(p.scope){
+    heading(4,packHeading(p)+' | '+(MawridPacks.isGrouped(p.scope)?'':'اختيار ')+'['+reference(r,p)+']');
+    if(packHints(p))lines.push(packHints(p));
+    if(packFlags(p))lines.push(packFlags(p));
+   }else verse(reference(r,p));
+   if(p.locator)lines.push(packLocatorLabel(p)+p.locator);
    lines.push('',p.text);
   }
  }
@@ -216,8 +357,9 @@ function asTxt(r){
 function section(head,level=3){const s=node('section',null,'section');s.append(node('h'+level,head,level===2?'source-name':''));return s;}
 function rangeMeta(r,p,level){
  const h=node('h'+level,null,'source-locator');
+ if(p.scope)h.append(node('span',packHeading(p)+(MawridPacks.isGrouped(p.scope)?'':' · اختيار '),'folio'));
  h.append(nb(reference(r,p)));
- const detail=p.locator;
+ const detail=p.scope&&p.locator?packLocatorLabel(p)+p.locator:p.locator;
  if(detail){const locator=node('span',detail,'folio');locator.lang='ar';h.append(locator);}
  return h;
 }
@@ -278,10 +420,16 @@ function printTree(target,r,lim=Infinity,print=false){
  function addSource(group,x){
   const b=section(sourceTitle(x.source),print?3:4);
   b.dataset.source=x.source.id;
-  if(print)appendPrintCredit(b,x.source);
+  if(print||x.source.creditGroup==='portable-pack')appendPrintCredit(b,x.source);
   for(const p of x.passes.slice(0,lim)){
    const row=node('div',null,'passage');
-   row.append(rangeMeta(r,p,print?4:5),node('p',p.text,'text-block'));b.append(row);
+   row.append(rangeMeta(r,p,print?4:5));
+   if(p.scope){
+    row.dataset.scope=p.scope;
+    if(packHints(p))row.append(node('p',packHints(p),'small'));
+    if(packFlags(p))row.append(node('p',packFlags(p),'small'));
+   }
+   row.append(node('p',p.text,'text-block'));b.append(row);
   }
   group.append(b);
  }
@@ -304,9 +452,9 @@ async function copyCurrent(){
  if(current===chosen)displayStatus('نُسخ النص.',false,$('copy-feedback'));
 }
 function paintPermissions(){
- const known=$('permission-known');
+ const known=$('permission-known');known.replaceChildren();
  const q=node('p',null,'small');q.append('نص المصحف: ',safeLink('https://tanzil.net/docs/text_license','مشروع تنزيل، نسخة 1.1'));known.append(q);
- for(const s of cfg.sources){
+ for(const s of allSources()){
   const e=node('article',null,'lic-item');e.append(node('h3',sourceTitle(s)),node('p',sourceMeta({source:s}),'meta'));
   const links=node('p',null,'lic-links small');
   if(s.url)links.append(safeLink(s.url,'المصدر'));
@@ -330,15 +478,15 @@ $('surah').addEventListener('change',()=>setRange(true));
 $('first').addEventListener('input',invalidate);
 $('last').addEventListener('input',invalidate);
 $('export-arabic').addEventListener('change',invalidate);
-$('all').addEventListener('click',()=>{for(const s of cfg.sources)if(!isTranslation(s))marked.add(s.id);paintSources();invalidate();});
-$('clear').addEventListener('click',()=>{for(const s of cfg.sources)if(!isTranslation(s))marked.delete(s.id);paintSources();invalidate();});
+$('all').addEventListener('click',()=>{for(const s of allSources())if(!isTranslation(s))marked.add(s.id);paintSources();invalidate();});
+$('clear').addEventListener('click',()=>{for(const s of allSources())if(!isTranslation(s))marked.delete(s.id);paintSources();invalidate();});
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();if(pending)return;
  const s=surahs.get(Number($('surah').value)), first=number($('first').value), last=number($('last').value);
  if(first===null||first<1||first>s.count){displayStatus('اكتب رقم الآية الأولى من 1 إلى '+s.count+'.',true);$('first').focus();return;}
  if(last===null||last<first||last>s.count){displayStatus('اكتب رقم الآية الأخيرة من '+first+' إلى '+s.count+'.',true);$('last').focus();return;}
  const arabic=$('export-arabic').checked;
- const ids=cfg.sources.map(q=>q.id).filter(id=>marked.has(id));
+ const ids=[...allSources()].map(q=>q.id).filter(id=>marked.has(id));
  if(!arabic&&!ids.length){displayStatus('اختر مصدرًا أو أدرج نصّ الآيات.',true);($('translation-choice').querySelector('input')||$('export-arabic')).focus();return;}
  const version=rev, task=pending=new AbortController();
  resetOutput();$('prepare').disabled=true;displayStatus('يجري تحميل المصادر وتجهيز المعاينة…');
@@ -364,4 +512,4 @@ $('print').addEventListener('click',()=>{
  window.addEventListener('afterprint',()=>{document.title=prior;},{once:true});
  requestAnimationFrame(()=>window.print());
 });
-setRange();paintSources();paintPermissions();
+setupPortable();setRange();paintSources();paintPermissions();

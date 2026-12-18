@@ -1,8 +1,8 @@
 {
   "files": {
-    "assets/app.7c025370b877.js": {
-      "size": 19724,
-      "sha256": "7c025370b877e60e15fc64192c98115c27ebc026411d420d13ec56935b29d080"
+    "assets/app.bb6e0845926a.js": {
+      "size": 30760,
+      "sha256": "bb6e0845926a67b67b689b5cbbbade4fa38cbef94f55f1686e6a4b7cdb85a3de"
     },
     "assets/arabic-font-1.8c67eaa2f008.ttf": {
       "size": 175792,
@@ -238,7 +238,7 @@
     },
     "index.html": {
       "size": 35951,
-      "sha256": "bb0a09d9af9a50aeeb8a9424896db804f6b82d2a3c307cb77c1cdd696cc98ecc"
+      "sha256": "a3b1fe48fdb4a64fa197842332c691aad74d711125b78870e65660eb9338289a"
     },
     "notices/Brotli-decoder-LICENSE.txt": {
       "size": 1084,
