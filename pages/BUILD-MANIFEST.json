@@ -1,8 +1,8 @@
 {
   "files": {
-    "assets/app.7c025370b877.js": {
-      "size": 19724,
-      "sha256": "7c025370b877e60e15fc64192c98115c27ebc026411d420d13ec56935b29d080"
+    "assets/app.7d07f535a2f4.js": {
+      "size": 19782,
+      "sha256": "7d07f535a2f4bf1cf3338eab55f1b01e1a3f2dacfc9d2c197c5b2ca545003f15"
     },
     "assets/arabic-font-1.8c67eaa2f008.ttf": {
       "size": 175792,
@@ -15,6 +15,10 @@
     "assets/data-ath-thawri.4917c447b360.000.bin": {
       "size": 53536,
       "sha256": "4917c447b36010df831beddfaf9a4b59427fb70ae6073f971a67eb753287e624"
+    },
+    "assets/data-baghawi-quranpedia.cf563863f43b.000.bin": {
+      "size": 14510,
+      "sha256": "cf563863f43b15460b997bce3bcad3fa35782ab96605b66eee08c7aa01a69ead"
     },
     "assets/data-bukhari-tafsir.ebdd5982f16e.000.bin": {
       "size": 1501,
@@ -47,6 +51,10 @@
     "assets/data-ibn-abi-zamanin.8241b64e0e1c.003.bin": {
       "size": 53906,
       "sha256": "dbaff29454740018ae9a02488dcc09015963ff4e0765cc47d865754376f2986d"
+    },
+    "assets/data-ibn-kathir-quranpedia.d12843e3d187.000.bin": {
+      "size": 39689,
+      "sha256": "d12843e3d187ffe81d3c8b1e1cc1af2c47e4ed492a4485a550ba94836424d740"
     },
     "assets/data-ibn-mundhir.a43830fb1bc7.000.bin": {
       "size": 150000,
@@ -233,12 +241,12 @@
       "sha256": "c5de76d1764d028c1b7bae1bab7fce9d38af05c39981e455c7fded2250fe2f88"
     },
     "data-sources.json": {
-      "size": 9621,
-      "sha256": "38f6d04ab887b7538b868d25cbb05fba45d675ae6e7744ac8666040f2c32af2f"
+      "size": 12945,
+      "sha256": "cc2ef55d9fc8754e6ae8fde74a894ef7fd197b7bcc3f5577fc56c351a10ff9c9"
     },
     "index.html": {
-      "size": 35951,
-      "sha256": "bb0a09d9af9a50aeeb8a9424896db804f6b82d2a3c307cb77c1cdd696cc98ecc"
+      "size": 38550,
+      "sha256": "443b12e8d01a80ee3a241fc8f388c56352f41a4cd7fe3aedf724c429850fdbf6"
     },
     "notices/Brotli-decoder-LICENSE.txt": {
       "size": 1084,
@@ -253,8 +261,8 @@
       "sha256": "766a3dafbff594e88a6f1abdc48f021b17083bd8a8bf0c9e0ebf335fac94c724"
     },
     "source-notes.md": {
-      "size": 5968,
-      "sha256": "d8c5e57bbf9dbb52acdb5a1f79d30642739721a6f8aacbefa17a67c539341e05"
+      "size": 7685,
+      "sha256": "1f1116264a87d5e3fcc3400b4f7ea0e790ac75e57e57cb8ac44f85099bc351fc"
     }
   }
 }

@@ -62,11 +62,17 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
     if has_zamanin:
        known[zamanin]=source(root,cfg,zamanin,5)
        assert all(not any(a<=n<=b for a,b,*_ in known[zamanin]) for n in (36,39,40))
-    new_sources={'tabari-quranpedia': (29,40), 'makki': (35,37)}
+    new_sources={'tabari-quranpedia': (29,40), 'makki': (35,37),
+                 'ibn-kathir-quranpedia': (19,41), 'baghawi-quranpedia': (19,41)}
     for key, holes in new_sources.items():
        if key in cfg['assets']:
           known[key]=source(root,cfg,key,5)
           assert all(not any(a<=n<=b for a,b,*_ in known[key]) for n in holes)
+    for key in ('baghawi-quranpedia','ibn-kathir-quranpedia'):
+       if key in known:
+          assert [n for a,b,*_ in known[key] for n in range(a,b+1)]==list(range(20,41))
+          joint=[(a,b) for a,b,*_ in known[key] if a!=b]
+          assert joint==([(21,22),(36,37)] if key.startswith('ibn-kathir') else [])
     known_lex=next(r for r in known['ibn-qutaybah'] if r[0] <= 32 <= r[1])
     handler=lambda *a,**kw:Site(*a,directory=str(root),**kw)
     with http.server.ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
@@ -154,6 +160,9 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         for action in ('#copy-text','#download-text','#print'):
            expect(el(action)).to_be_disabled()
         assert not [n for n in server.trace if n.endswith('.bin')],server.trace
+        for key in ('baghawi-quranpedia','ibn-kathir-quranpedia'):
+           if key in known:
+              expect(el(f'label:has(#select-{key}) span')).to_contain_text('المائدة 20–40 فقط')
         print('✓ Project subpath, 114 sūrahs, translation defaults, no eager corpus fetch, no upload/storage/update or outside requests, accessible provenance and invalid range handling',flush=True)
         el('#last').fill('٣٣');el('#select-ibn-qutaybah').check();el('#export-arabic').check()
         if has_zamanin:
@@ -305,6 +314,20 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
               assert el('#download-text').is_disabled()
            el('#select-'+key).uncheck()
            print('✓ '+key+' exact verse text, printed locators and omission of ambiguous or unfinished material',flush=True)
+        kathir='ibn-kathir-quranpedia'
+        if kathir in known:
+           el('#select-'+kathir).check()
+           for first,last,a,b in ((21,21,21,22),(21,22,21,22),(37,37,36,37)):
+              el('#last').fill(str(last));el('#first').fill(str(first));el('#prepare').click()
+              expect(el('#status')).to_have_text('الملف جاهز.',timeout=25_000)
+              row=next(r for r in known[kathir] if r[:2]==[a,b])
+              query=f'#preview [data-source={kathir}]'
+              assert el(query+' .text-block').all_text_contents()==[row[2]]
+              assert el(query+' h5.source-locator bdi').all_text_contents()==[f'5:{a}–{b}']
+              el('#copy-text').click();expect(el('#copy-feedback')).to_have_text('نُسخ النص.')
+              text=page.evaluate('navigator.clipboard.readText()')
+              assert text.count(f'#### [5:{a}–{b}]')==1 and text.count(row[2])==1
+           print('✓ Ibn Kathir joint 21–22 and 36–37 appear once with their true range in narrow selections',flush=True)
         page.reload(wait_until='networkidle')
         for source_id in (source['id'] for source in cfg['sources']): el('#select-'+source_id).uncheck()
         # Published by al-Nasāʾī as ONE joint entry, and not limited to
