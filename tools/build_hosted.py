@@ -8,6 +8,7 @@ import argparse
 import base64
 import hashlib
 import html
+import io
 import json
 import re
 import subprocess
@@ -20,6 +21,9 @@ PAYLOAD = re.compile(rb'<script type="text/plain" id="data-([a-z0-9-]+)">([A-Za-
 TAG_CONFIG = re.compile(rb'<script type="application/json" id="config">([^<]+)</script>')
 FONT = re.compile(r"data:font/ttf;base64,([A-Za-z0-9+/=]+)")
 NOTICE_NAMES = ["Brotli-decoder-LICENSE.txt", "Noto-font-notice.txt", "Tanzil-notice.txt"]
+APPROVED_SOURCE_SHA256 = "a7cdbdef8246da686afe9dc9e3287622836afc5dddaea5a4b376a09f24e38625"
+SOURCE_MEMBERS = ("src/data-lock.json", "src/index.template.html", "src/brotli-decoder.min.js",
+                  *(f"notices/{name}" for name in NOTICE_NAMES))
 PID = re.compile(r"[a-z0-9][a-z0-9-]{0,48}")
 SHA = re.compile(r"[0-9a-f]{64}")
 
@@ -74,7 +78,7 @@ def source_note(policy):
     lines.extend(["", "Data packaging: unchanging Brotli-compressed payloads split into same-origin transport parts. Sequential concatenation produces the original approved compressed bytes. The Qur’an full Tanzil notice, Noto font and decoder notices accompany the site. Wikisource contributions are not relicensed under the application’s terms.", ""])
     return "\n".join(lines)
 
-def build(payload_html, output, policy, supplements):
+def build(payload_html, source, output, policy, supplements):
     policy_check(policy)
     if digest(payload_html) != policy["approvedHtml"]:
         raise ValueError("The input is not the exact approved Mawrid HTML.")
@@ -85,7 +89,7 @@ def build(payload_html, output, policy, supplements):
     raw_data = dict(PAYLOAD.findall(payload_html))
     if len(raw_data) != 16:
         raise ValueError("Incomplete input artifact.")
-    lock = json.loads((ROOT/"src/data-lock.json").read_text(encoding="utf-8"))
+    lock = json.loads(source["src/data-lock.json"])
     files, assets, metadata = {}, {}, {}
     for name, rule in policy["payloads"].items():
         key = name.encode("ascii")
@@ -123,7 +127,7 @@ def build(payload_html, output, policy, supplements):
         files[path]=data
         return path
 
-    template=(ROOT/"src/index.template.html").read_text(encoding="utf-8")
+    template=source["src/index.template.html"].decode("utf-8")
     styles=re.search(r"<style>(.*?)</style>",template,re.S)
     if not styles:
         raise ValueError("Missing stylesheet in approved template.")
@@ -138,7 +142,7 @@ def build(payload_html, output, policy, supplements):
         raise ValueError("Unexpected font count in approved template.")
     css += "\n#range-help{margin-top:.36rem}.clipboard-helper{position:fixed;inset-block-start:0;opacity:0;pointer-events:none}\n#site-notices{padding-block:.4rem}.app-foot a{margin-inline:.4rem}\n"
     style_path=immutable("style","css",css.encode())
-    decoder_path=immutable("decoder","js",(ROOT/"src/brotli-decoder.min.js").read_bytes())
+    decoder_path=immutable("decoder","js",source["src/brotli-decoder.min.js"])
     app_path=immutable("app","js",(ROOT/"src/hosted-app.js").read_bytes())
 
     # Construct only the served catalogue: legacy, user-defined, and withheld
@@ -182,7 +186,7 @@ def build(payload_html, output, policy, supplements):
     template=template.replace("<main class=\"wrap app\">","<main class=\"wrap app\">\n<noscript><p>فعّل JavaScript لعرض الآيات واختيار المصادر.</p></noscript>")
     files["index.html"]=template.encode("utf-8")
     for name in NOTICE_NAMES:
-        files[f"notices/{name}"]=(ROOT/"notices"/name).read_bytes()
+        files[f"notices/{name}"]=source[f"notices/{name}"]
     files["data-sources.json"]=(json.dumps({"edition":policy["edition"], "payloads":policy["payloads"], "review":policy.get("releaseNotes", [])},
                       ensure_ascii=False,indent=2)+"\n").encode()
     files["source-notes.md"]=source_note(policy).encode()
@@ -197,6 +201,8 @@ def main():
     src=arg.add_mutually_exclusive_group(required=True)
     src.add_argument("--approved-html", type=Path)
     src.add_argument("--approved-zip", type=Path)
+    arg.add_argument("--approved-source-zip", type=Path, required=True,
+                     help="Pinned 1.5.0 companion source ZIP; only the template, decoder, lock and notices are read")
     arg.add_argument("--out", type=Path, required=True)
     arg.add_argument("--reviewed-supplements", type=Path)
     opt=arg.parse_args()
@@ -210,6 +216,13 @@ def main():
         if opt.approved_html.stat().st_size!=25_961_919:
             raise ValueError("Expected the approved Mawrid 1.5 HTML bytes.")
         payload=opt.approved_html.read_bytes()
-    build(payload,opt.out,json.loads(POLICY.read_text(encoding="utf-8")),opt.reviewed_supplements)
+    if not 0 < opt.approved_source_zip.stat().st_size <= 500_000:
+        raise ValueError("Expected the approved 1.5 companion source archive.")
+    source_bytes = opt.approved_source_zip.read_bytes()
+    if digest(source_bytes) != APPROVED_SOURCE_SHA256:
+        raise ValueError("The companion source archive differs from the reviewed input.")
+    with zipfile.ZipFile(io.BytesIO(source_bytes)) as z:
+        source = {name:z.read(name) for name in SOURCE_MEMBERS}
+    build(payload,source,opt.out,json.loads(POLICY.read_text(encoding="utf-8")),opt.reviewed_supplements)
 if __name__=="__main__":
     main()
