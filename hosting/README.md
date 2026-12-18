@@ -6,16 +6,18 @@ Only the material in [the publication allowlist](hosted-policy.json) is served. 
 
 ## Prepare a static deployment
 
-The committed `pages/` directory is the exact payload. The GitHub Actions workflow verifies it privately before publishing, does not build from outside sources, and runs only on a push to the default branch of this repository. In **Settings → Pages**, select **GitHub Actions** as the publishing source. The artifact URL is reported by the deploy job. No token, build secret, update service or pre-deployed backend is needed.
+The committed `pages/` directory is the exact payload. The GitHub Actions workflow verifies it before publishing, does not build from outside sources, and runs only on a push to the default branch of this repository. In **Settings → Pages**, select **GitHub Actions** as the publishing source. The artifact URL is reported by the deploy job. No token, build secret, update service or pre-deployed backend is needed.
 
-To reproduce the static tree locally from the exact approved 1.5.0 offline archive:
+For maintainers: rebuild from the exact approved 1.5.0 offline archive, its pinned companion source archive and the independently reviewed supplement inputs. These archives are not used for deployment or required by readers.
 
 ```sh
-python3 tools/build_hosted.py --approved-zip /path/to/Mawrid_v1.5.0.zip --out /tmp/mawrid-pages
+python3 tools/build_hosted.py --approved-zip /path/to/Mawrid_v1.5.0.zip \
+  --approved-source-zip /path/to/Mawrid_v1.5.0_Source.zip \
+  --reviewed-supplements /path/to/reviewed-packs --out /tmp/mawrid-pages
 python3 tools/verify_hosted.py /tmp/mawrid-pages
 ```
 
-`--approved-html` accepts that exact HTML page instead. The builder uses Python and Node's Brotli implementation to verify known data and creates only the allowlisted output. The workflow uses Python standard-library checks on the static payload; it never downloads the offline distribution. The runtime code contacts only the site's own versioned assets as needed. The hosted interface does not read/write browser storage or accept local manuscripts, backups, books, or captions; those functions remain confined to the offline edition. There is no site service worker, and nothing is read from another project on the same GitHub Pages origin.
+`--approved-html` accepts the exact HTML member instead of the offline application ZIP. The supplement directory contains the pinned `ibn-abi-zamanin.json` and `ibn-abi-zamanin.catalog.json` named in the allowlist. The builder reads only named source-archive members (template, data lock, decoder and notices), uses Python and Node's Brotli implementation, and fails if an input does not match. The workflow uses Python standard-library checks on the committed static tree, requiring none of those input files or any build-time network access to text sources. The runtime code contacts only the site's own versioned assets as needed. The hosted interface does not read/write browser storage or accept local manuscripts, backups, books, or captions; those functions remain confined to the offline edition. There is no site service worker, and nothing is read from another project on the same GitHub Pages origin.
 
 Use `tests/hosted_browser.py` with Playwright/Python and an installed Chromium to check the served `/mawrid/` route. It also exercises native-copy/TXT/print document generation and the strict privacy and data-integrity boundary. If using a separately installed Chromium, supply `--chromium /path/to/executable`. Keep test profiles, PDF proofs, screenshots, transcripts, and review-only data outside `pages/`.
 
