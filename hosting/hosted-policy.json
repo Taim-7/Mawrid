@@ -127,6 +127,36 @@
       "creditUrl": "https://quranpedia.net/",
       "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
       "rawSha256": "431bb86d5228d6a6508a6032d52714962a6f9544ee297c092b879c36da103458"
+    },
+    "baghawi-quranpedia": {
+      "bytes": 14510,
+      "sha256": "cf563863f43b15460b997bce3bcad3fa35782ab96605b66eee08c7aa01a69ead",
+      "preparedJsonSha256": "b2de4a16642e567d08a9d580f4fc1c7e237834ac2048e05f9094715a826aa1b9",
+      "catalogueSha256": "95c14f37031180bcbaa7d38907c041c22698e810cb6e9324048883a6a0ada679",
+      "version": "Quranpedia.net book 2, 2026-08-10; dump manifest 2026-12-16; reviewed al-Māʾidah 5:20–40 excerpts",
+      "source": "https://quranpedia.net/book/2",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Classical Arabic excerpts for al-Māʾidah 5:20–40 only. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. Exact classical wording and print locators retained; modern notes and out-of-range commentary omitted.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "cdf2680094d6f11a80388e6b5bd44053644c2c95f3e739662e1ddda6dc0a511c"
+    },
+    "ibn-kathir-quranpedia": {
+      "bytes": 39689,
+      "sha256": "d12843e3d187ffe81d3c8b1e1cc1af2c47e4ed492a4485a550ba94836424d740",
+      "preparedJsonSha256": "ab1b3a9ca272cf6e17e926b8ec6d9b2643e6bc3f0b24d5f31372f344e813dc74",
+      "catalogueSha256": "7f12a3a35b13f01190ac64a30ea017e4d01c64e661e19e224f756986f010f9c7",
+      "version": "Quranpedia.net book 136, 2026-08-10; dump manifest 2026-12-16; reviewed al-Māʾidah 5:20–40 excerpts",
+      "source": "https://quranpedia.net/book/136",
+      "terms": "https://api.quranpedia.net/dumps/LICENSE.md",
+      "basis": "Classical Arabic excerpts for al-Māʾidah 5:20–40 only. Source: Quranpedia.net (https://quranpedia.net/), data version 2026-08-10. Exact classical wording and print locators retained; modern notes and out-of-range commentary omitted.",
+      "dataVersion": "2026-08-10",
+      "manifestVersion": "2026-12-16",
+      "creditUrl": "https://quranpedia.net/",
+      "corrections": "https://quranpedia.net/api/v1/changes?since=2026-08-10",
+      "rawSha256": "26749df050617a92fb12e871395dcf1228a475e008d29035d71e61f75ed4f230"
     }
   },
   "withheld": {
@@ -181,6 +211,32 @@
       ],
       "reason": "The former route contains only a heading; the latter lacks a separately verified verse heading.",
       "verification": "Arabic wording and printed locators retained from the reviewed witness; only reliably anchored passages with complete stopping points are packaged, not the entire edition."
+    },
+    {
+      "id": "baghawi-quranpedia",
+      "summary": "Added a limited al-Māʾidah pilot only, not the full edition.",
+      "accepted": 21,
+      "checked": [
+        "5:20–40"
+      ],
+      "omitted": [
+        "other chapters and verse ranges"
+      ],
+      "reason": "Only manually bounded passages from 5:20–40 were reviewed.",
+      "verification": "21 reviewed authorial passage records cover all 21 verses in the pilot. Printed volume 3 locators, classical text without modern apparatus."
+    },
+    {
+      "id": "ibn-kathir-quranpedia",
+      "summary": "Added a limited al-Māʾidah pilot only, not the full edition.",
+      "accepted": 21,
+      "checked": [
+        "5:20–40"
+      ],
+      "omitted": [
+        "other chapters and verse ranges"
+      ],
+      "reason": "Only manually bounded passages from 5:20–40 were reviewed.",
+      "verification": "19 reviewed authorial passage records cover all 21 verses in the pilot. Printed volume 3 locators, classical text without modern apparatus. The author’s joint 21–22 and 36–37 passages retain explicit range labels."
     }
   ]
 }
