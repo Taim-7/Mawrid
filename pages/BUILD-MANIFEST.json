@@ -1,8 +1,8 @@
 {
   "files": {
-    "assets/app.bb6e0845926a.js": {
-      "size": 30760,
-      "sha256": "bb6e0845926a67b67b689b5cbbbade4fa38cbef94f55f1686e6a4b7cdb85a3de"
+    "assets/app.52cb3cc96195.js": {
+      "size": 39647,
+      "sha256": "52cb3cc9619579b32da22f87799516ff481cf4d614fa8e3054beeeafb70b4a07"
     },
     "assets/arabic-font-1.8c67eaa2f008.ttf": {
       "size": 175792,
@@ -228,17 +228,17 @@
       "size": 156339,
       "sha256": "79717573a26ef446642365f3a12d9844ffba8b097138aa184e3697b60683d0cd"
     },
-    "assets/style.c5de76d1764d.css": {
-      "size": 22133,
-      "sha256": "c5de76d1764d028c1b7bae1bab7fce9d38af05c39981e455c7fded2250fe2f88"
+    "assets/style.3a174ef86a26.css": {
+      "size": 24274,
+      "sha256": "3a174ef86a260f683a49e9874b13c88b4e1455fc66a2cd5f83230660416ff7bf"
     },
     "data-sources.json": {
       "size": 9621,
       "sha256": "38f6d04ab887b7538b868d25cbb05fba45d675ae6e7744ac8666040f2c32af2f"
     },
     "index.html": {
-      "size": 35951,
-      "sha256": "a3b1fe48fdb4a64fa197842332c691aad74d711125b78870e65660eb9338289a"
+      "size": 36420,
+      "sha256": "0a41910cb42b7b21d7e65eeb7a4dbc14442ea162429742daf3d7ba8b4f183201"
     },
     "notices/Brotli-decoder-LICENSE.txt": {
       "size": 1084,

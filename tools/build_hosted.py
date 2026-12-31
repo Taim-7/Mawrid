@@ -184,6 +184,7 @@ def build(payload_html, source, output, policy, supplements):
        '<script type="application/json" id="config">'+config+'</script>\n'+
        f'<script src="{app_path}" defer></script>')
     template=template.replace("<main class=\"wrap app\">","<main class=\"wrap app\">\n<noscript><p>فعّل JavaScript لعرض الآيات واختيار المصادر.</p></noscript>")
+    template=template.replace("</title>","</title>\n"+'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%23193f32%22%2F%3E%3Cpath%20d%3D%22M10%2017q13-4%2022%204%209-8%2022-4v31q-13-3-22%204-9-7-22-4zM32%2021v31%22%20stroke%3D%22%23f8efd8%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">')
     files["index.html"]=template.encode("utf-8")
     for name in NOTICE_NAMES:
         files[f"notices/{name}"]=source[f"notices/{name}"]

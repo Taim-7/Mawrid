@@ -513,3 +513,78 @@ $('print').addEventListener('click',()=>{
  requestAnimationFrame(()=>window.print());
 });
 setupPortable();setRange();paintSources();paintPermissions();
+
+
+// Public Mushaf reader. Only the existing publication-reviewed data is read.
+// The older source picker remains available, but is not an extra step for readers.
+(()=>{
+ if(new URLSearchParams(location.search).get('view')==='classic')return;
+ const form=$('form'), preview=$('preview-section'), portable=$('tafsir-local-files')?.closest('details');
+ for(const el of [form,preview])if(el)el.hidden=true;
+ if(portable){$('settings').insertBefore(portable,$('permission-known'));const info=portable.querySelector('p');if(info)info.textContent='استورد حزم التفسير بصيغة JSON أو JSON.GZ من جهازك. تُضاف إلى التنزيل تلقائيًا، ولا تُرفع إلى الإنترنت.';}
+ const intro=document.querySelector('.hero');if(intro)intro.hidden=true;
+ const main=node('section',null,'reader-picker');main.id='mushaf';
+ const heading=node('h1','اختر الآيات');const hint=node('p','انقر الآيات في المصحف، ثم نزّل تفسيرها في ملف نصي.','picker-help');
+ const nav=node('div',null,'reader-controls');
+ const sl=node('select');sl.id='mushaf-surah';sl.setAttribute('aria-label','السورة');
+ for(const s of surahs.values()){const o=node('option',s.number+' · '+s.name);o.value=s.number;sl.append(o);}
+ sl.value='5';const field=node('input');field.type='search';field.id='mushaf-query';field.placeholder='٢٤،٢٦ أو كلمات من الآية';field.setAttribute('aria-label','ابحث في السورة أو اكتب أرقام الآيات');
+ function button(title,id){const b=node('button',title);b.type='button';b.id=id;return b;}
+ const apply=button('تحديد','mushaf-apply');nav.append(sl,field,apply);
+ const result=node('p',null,'picker-status');result.id='mushaf-status';result.setAttribute('role','status');
+ const results=node('div',null,'reader-hits');results.hidden=true;
+ const pages=node('article',null,'mushaf-sheet');pages.id='mushaf-page';pages.setAttribute('aria-label','آيات السورة');
+ const pageNav=node('div',null,'reader-pages');const prev=button('السابق','mushaf-prev'),next=button('التالي','mushaf-next'),pos=node('span');
+ pageNav.append(prev,pos,next);
+ const actions=node('div',null,'reader-actions');const summary=node('span');
+ const all=button('كل السورة','mushaf-all'), clear=button('مسح التحديد','mushaf-clear'),down=button('تنزيل التفسير','mushaf-txt');down.className='primary';
+ actions.append(summary,all,clear,down);main.append(heading,hint,nav,results,result,pages,pageNav,actions);form.before(main);
+ const classic=node('a','طريقة العرض السابقة');const u=new URL(location.href);u.searchParams.set('view','classic');classic.href=u.href;$('settings').append(classic);
+ const selected=new Map(),qcache=new Map();let cursor=0,rows=[],loadId=0,loading=null,exp=null,ready=false;
+ const ps=12, fmt=x=>Number(x).toLocaleString('ar-EG',{useGrouping:false});
+ const sn=()=>Number(sl.value), choices=()=>{if(!selected.has(sn()))selected.set(sn(),new Set());return selected.get(sn());};
+ function normal(t){return String(t).normalize('NFKD').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[^\u0621-\u064a0-9 ]/g,'').replace(/\s+/g,' ').trim();}
+ const ranges=x=>{const ints=[];for(const a of [...x].sort((a,b)=>a-b)){const z=ints.at(-1);if(z&&a===z[1]+1)z[1]=a;else ints.push([a,a]);}return ints;};
+ function controls(){const n=[...selected.values()].reduce((k,set)=>k+set.size,0);
+   summary.textContent=n?'الآيات المحددة: '+fmt(n):'لم تُحدّد آيات';clear.disabled=!n||!!exp;down.disabled=!n||!!exp||!ready;
+   all.disabled=!ready||!!exp;field.disabled=sl.disabled=apply.disabled=!!exp;prev.disabled=!ready||cursor===0;next.disabled=!ready||cursor+ps>=rows.length;}
+ function paint(){pages.replaceChildren();const set=choices(),s=surahs.get(sn());
+   const title=node('h2','سورة '+s.name);pages.append(title);for(let k=cursor;k<Math.min(cursor+ps,rows.length);k++){
+    const b=button('','ayah-'+(k+1));b.className='mushaf-ayah';b.setAttribute('aria-pressed',String(set.has(k+1)));b.disabled=!!exp;
+    b.append(document.createTextNode(rows[k]+' '),node('span',fmt(k+1),'ayah-index'));b.addEventListener('click',()=>{set.has(k+1)?set.delete(k+1):set.add(k+1);b.setAttribute('aria-pressed',String(set.has(k+1)));controls();});pages.append(b,document.createTextNode(' '));}
+   pos.textContent=ready?fmt(cursor+1)+' – '+fmt(Math.min(cursor+ps,rows.length))+' / '+fmt(rows.length):'';controls();}
+ async function load(){const id=++loadId,s=sn();loading?.abort();loading=new AbortController();const sg=loading.signal;cursor=0;rows=[];ready=false;field.value='';results.hidden=true;result.textContent='جارٍ فتح السورة…';paint();
+  try{let q=qcache.get(s);if(!q){q=await fromPack('quran',s,sg);if(sg.aborted)return;qcache.set(s,q);}
+   if(id!==loadId)return;if(q.length!==surahs.get(s).count)throw Error('لم يكتمل نص السورة.');
+   rows=q;ready=true;result.textContent='';paint();}
+  catch(e){if(id===loadId&&!sg.aborted)result.textContent='تعذّر فتح السورة. اخترها مجددًا أو حدّث الصفحة.';}}
+ function numberList(v){v=digits(v).replace(/\s+/g,'');if(!v||!/^\d+(?:[-–]\d+)?(?:[,،]\d+(?:[-–]\d+)?)*$/.test(v))return null;
+  const out=new Set();for(const x of v.split(/[,،]/)){const [a,bb]=x.split(/[-–]/).map(Number),b=bb??a;if(a<1||b>rows.length||a>b)return null;for(let i=a;i<=b;i++)out.add(i);}return out;}
+ function search(){if(!ready||exp)return;results.replaceChildren();results.hidden=true;const v=field.value.trim();if(!v)return;
+  if(/^[\d٠-٩۰-۹\s,،–-]+$/.test(v)){const nums=numberList(v);if(!nums){result.textContent='تحقّق من أرقام الآيات ومن ترتيب النطاق.';return;}
+   const set=choices();for(const a of nums)set.add(a);cursor=Math.floor((Math.min(...nums)-1)/ps)*ps;result.textContent='تمّ التحديد.';paint();return;}
+  const n=normal(v);const hits=n?rows.map((q,i)=>(normal(q).includes(n)||normal(q.replace(/ٰ/g,'ا')).includes(n))?i+1:0).filter(Boolean):[];result.textContent=hits.length?'نتائج البحث: '+fmt(hits.length):'لا توجد آية مطابقة في هذه السورة.';
+  for(const a of hits){const b=button(fmt(a)+' · '+rows[a-1],'hit-'+a);b.addEventListener('click',()=>{choices().add(a);cursor=Math.floor((a-1)/ps)*ps;paint();results.hidden=true;$('ayah-'+a)?.focus();});results.append(b);}results.hidden=!hits.length;}
+ prev.onclick=()=>{cursor=Math.max(0,cursor-ps);paint();};next.onclick=()=>{if(cursor+ps<rows.length)cursor+=ps;paint();};
+ apply.onclick=search;field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search();}};
+ field.oninput=()=>{results.hidden=true;result.textContent='';};
+ sl.onchange=load;all.onclick=()=>{for(let i=1;i<=rows.length;i++)choices().add(i);paint();};clear.onclick=()=>{selected.clear();result.textContent='';paint();};
+ down.onclick=async()=>{if(exp||!ready)return;const sg=(exp=new AbortController()).signal;paint();result.textContent='جارٍ تجهيز التفسير…';
+  try{const ids=[...allSources()].map(x=>x.id);const chunks=[],names=[];
+    for(const [s,set] of [...selected.entries()].filter(e=>e[1].size).sort((a,b)=>a[0]-b[0])){const sgName=surahs.get(s),rs=ranges(set),first=rs[0][0],last=rs.at(-1)[1];
+      const r=await compose(sgName,first,last,true,ids,sg);
+      const label=rs.map(([a,b])=>a===b?fmt(a):fmt(a)+'–'+fmt(b)).join('، ');
+      const matches=p=>rs.some(([a,b])=>p.a<=b&&p.b>=a);
+      const lines=['سورة '+sgName.name+' | '+label,'',...r.rows.filter(x=>set.has(x[0])).map(([a,t])=>t+' ﴿'+fmt(a)+'﴾')],credits=new Set([cfg.quranNotice]);
+      for(const {source,passes} of r.sources){const kept=passes.filter(matches);if(!kept.length)continue;
+        lines.push('',sourceTitle(source));const credit=creditText(source);if(credit)credits.add(credit);
+        const seen=new Set();for(const p of kept){const key=JSON.stringify([p.a,p.b,p.text,p.notes,p.scope]);if(seen.has(key))continue;seen.add(key);
+         if(p.scope&&!MawridPacks.isGrouped(p.scope))lines.push(packHeading(p));lines.push('['+reference(r,p)+']',p.text);if(p.notes)lines.push(p.notes);}
+      }
+      if(credits.size)lines.push('','المصادر وحقوق النصوص',...[...credits].filter(Boolean));chunks.push(lines.join('\n'));names.push(s+'_'+(first===last?first:first+'-'+last));
+    }
+    if(chunks.length){save('\uFEFF'+chunks.join('\n\n────────\n\n')+'\n',(names.length===1?'Mawrid-'+names[0]:'Mawrid-selected-verses')+'.txt');result.textContent='تمّ تنزيل الملف.';}}
+  catch(e){result.textContent='لم يكتمل التنزيل. '+(e.message||'أعد المحاولة.');}
+  finally{exp=null;paint();}};
+ load();
+})();

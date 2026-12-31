@@ -1,6 +1,6 @@
 # Mawrid on GitHub Pages
 
-The web edition opens at the repository's GitHub Pages project URL. No account, local book, update check, or installer is needed. Select a sūrah, verse range and sources; preview, copy or save TXT, or use the browser print dialog for PDF. The offline distribution remains a separate artifact.
+The web edition opens at the repository's GitHub Pages project URL. No account, local book, update check, or installer is needed. Select verses directly from the Mushaf, including nonadjacent ayahs and more than one sūrah. Download a single text file with every matching reviewed source. The earlier preview, source-selection and print tools remain at `?view=classic`. For the public-picker tests, run `python tests/mushaf_picker.py` with an installed Chromium (set `CHROMIUM` if necessary). The offline distribution remains a separate artifact.
 
 Only the material in [the publication allowlist](hosted-policy.json) is served. Editions and attribution are preserved in the Sources and licences panel and a source receipt. The full underlying translations stay unchanged; a selected verse range is an excerpt, not an alternative edition. This snapshot does not make other witnesses available until their publication terms are resolved. Only approvals and edition-matched inputs can expand the list.
 

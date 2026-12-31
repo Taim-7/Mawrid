@@ -103,7 +103,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
         page=context.pages[0] if cdp else context.new_page()
         page.set_viewport_size({'width':1080,'height':810})
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(address,wait_until='networkidle',timeout=45000)
+        page.goto(address+'?view=classic',wait_until='networkidle',timeout=45000)
         el=page.locator
         try:
           expect(el('#surah')).to_have_value('5',timeout=22000)
@@ -429,7 +429,7 @@ def run(root, proof=None, executable=None, cdp=None, screenshots=False, pdf_brid
          mobile=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
          mobile.route('**/*',route)
          narrow=mobile.new_page()
-        narrow.goto(address,wait_until='networkidle')
+        narrow.goto(address+'?view=classic',wait_until='networkidle')
         narrow.locator('#surah').select_option('2')
         assert narrow.locator('#first').input_value()=='1'
         assert narrow.locator('#last').input_value()=='286'
